@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 7.3.0">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"shispring.github.io","root":"/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":false,"show_result":false,"style":null},"back2top":{"enable":true,"sidebar":true,"scrollpercent":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"./public/search.xml"};
+  </script>
+
+  <meta name="description" content="1. 手册目标本文面向第一次在 H200 服务器上部署大模型并进行性能测试的同学，覆盖： 1234567891011服务器检查  -&gt; NVIDIA Driver  -&gt; CUDA Toolkit  -&gt; Fabric Manager  -&gt; Docker + NVIDIA Container Toolkit  -&gt; GPU 容器验证  -&gt; 模型下载  -&amp;g">
+<meta property="og:type" content="article">
+<meta property="og:title" content="H200模型部署与性能验证手册">
+<meta property="og:url" content="https://shispring.github.io/2026/11/01/H200%E6%A8%A1%E5%9E%8B%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%80%A7%E8%83%BD%E9%AA%8C%E8%AF%81%E6%89%8B%E5%86%8C/index.html">
+<meta property="og:site_name" content="Hexo">
+<meta property="og:description" content="1. 手册目标本文面向第一次在 H200 服务器上部署大模型并进行性能测试的同学，覆盖： 1234567891011服务器检查  -&gt; NVIDIA Driver  -&gt; CUDA Toolkit  -&gt; Fabric Manager  -&gt; Docker + NVIDIA Container Toolkit  -&gt; GPU 容器验证  -&gt; 模型下载  -&amp;g">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-11-01T10:32:35.000Z">
+<meta property="article:modified_time" content="2026-12-01T10:33:20.975Z">
+<meta property="article:author" content="shispring">
+<meta property="article:tag" content="AI">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://shispring.github.io/2026/11/01/H200%E6%A8%A1%E5%9E%8B%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%80%A7%E8%83%BD%E9%AA%8C%E8%AF%81%E6%89%8B%E5%86%8C/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-CN'
+  };
+</script>
+
+  <title>H200模型部署与性能验证手册 | Hexo</title>
+  
+
+
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">Hexo</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a>
+
+  </li>
+        <li class="menu-item menu-item-tags">
+
+    <a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a>
+
+  </li>
+        <li class="menu-item menu-item-categories">
+
+    <a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a>
+
+  </li>
+        <li class="menu-item menu-item-resources">
+
+    <a href="/resources" rel="section"><i class="fa fa-download fa-fw"></i>资源</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜索..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://shispring.github.io/2026/11/01/H200%E6%A8%A1%E5%9E%8B%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%80%A7%E8%83%BD%E9%AA%8C%E8%AF%81%E6%89%8B%E5%86%8C/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="shispring">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Hexo">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          H200模型部署与性能验证手册
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2026-11-01 18:32:35" itemprop="dateCreated datePublished" datetime="2026-11-01T18:32:35+08:00">2026-11-01</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="far fa-calendar-check"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2026-12-01 18:33:20" itemprop="dateModified" datetime="2026-12-01T18:33:20+08:00">2026-12-01</time>
+              </span>
+
+          
+            <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv" style="display: none;">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-eye"></i>
+              </span>
+              <span class="post-meta-item-text">阅读次数：</span>
+              <span id="busuanzi_value_page_pv"></span>
+            </span><br>
+            <span class="post-meta-item" title="本文字数">
+              <span class="post-meta-item-icon">
+                <i class="far fa-file-word"></i>
+              </span>
+                <span class="post-meta-item-text">本文字数：</span>
+              <span>15k</span>
+            </span>
+            <span class="post-meta-item" title="阅读时长">
+              <span class="post-meta-item-icon">
+                <i class="far fa-clock"></i>
+              </span>
+                <span class="post-meta-item-text">阅读时长 &asymp;</span>
+              <span>13 分钟</span>
+            </span>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <h2 id="1-手册目标"><a href="#1-手册目标" class="headerlink" title="1. 手册目标"></a>1. 手册目标</h2><p>本文面向第一次在 H200 服务器上部署大模型并进行性能测试的同学，覆盖：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">服务器检查</span><br><span class="line">  -&gt; NVIDIA Driver</span><br><span class="line">  -&gt; CUDA Toolkit</span><br><span class="line">  -&gt; Fabric Manager</span><br><span class="line">  -&gt; Docker + NVIDIA Container Toolkit</span><br><span class="line">  -&gt; GPU 容器验证</span><br><span class="line">  -&gt; 模型下载</span><br><span class="line">  -&gt; vLLM 容器启动</span><br><span class="line">  -&gt; 接口功能验证</span><br><span class="line">  -&gt; 性能压测</span><br><span class="line">  -&gt; 结果记录与问题排查</span><br></pre></td></tr></table></figure>
+
+<p>本文以以下测试组合为示例：</p>
+<ul>
+<li>操作系统：Ubuntu 22.04；</li>
+<li>GPU：NVIDIA H200，多卡；</li>
+<li>推理框架：vLLM <code>v0.12.0</code>；</li>
+<li>示例模型：<code>Qwen/Qwen3-235B-A22B-Instruct-2507-FP8</code>；</li>
+<li>示例推理并行度：4 卡 Tensor Parallel；</li>
+<li>示例接口：OpenAI Compatible API。</li>
+</ul>
+<blockquote>
+<p><strong>重要：</strong> 本手册提供的是通用参考流程，不是固定版本清单。驱动、CUDA、Fabric Manager、PyTorch、vLLM、模型精度、GPU 数量和并行参数必须根据实际硬件与模型重新确认。先完成小规模功能验证，再进行<br>性能测试；不要直接把示例命令复制到生产环境。</p>
+</blockquote>
+<hr>
+<h2 id="2-先理解几个概念"><a href="#2-先理解几个概念" class="headerlink" title="2. 先理解几个概念"></a>2. 先理解几个概念</h2><h3 id="2-1-NVIDIA-Driver"><a href="#2-1-NVIDIA-Driver" class="headerlink" title="2.1 NVIDIA Driver"></a>2.1 NVIDIA Driver</h3><p>显卡驱动负责让 Linux 内核和用户态程序访问 H200。没有正确驱动，<code>nvidia-smi</code> 无法正常工作。</p>
+<h3 id="2-2-CUDA-Toolkit"><a href="#2-2-CUDA-Toolkit" class="headerlink" title="2.2 CUDA Toolkit"></a>2.2 CUDA Toolkit</h3><p>CUDA Toolkit 提供编译器、运行库和开发工具。<code>nvcc -V</code> 检查的是 Toolkit 版本；<code>nvidia-smi</code> 中显示的是驱动支持的 CUDA 上限，两者不是同一个概念。</p>
+<h3 id="2-3-Fabric-Manager"><a href="#2-3-Fabric-Manager" class="headerlink" title="2.3 Fabric Manager"></a>2.3 Fabric Manager</h3><p>多 GPU&#x2F;NVSwitch 场景通常需要 NVIDIA Fabric Manager 管理 GPU Fabric。H200 服务器是否必须安装，以及应安装哪个版本，要以服务器拓扑、驱动版本和厂商交付说明为准。</p>
+<h3 id="2-4-NVIDIA-Container-Toolkit"><a href="#2-4-NVIDIA-Container-Toolkit" class="headerlink" title="2.4 NVIDIA Container Toolkit"></a>2.4 NVIDIA Container Toolkit</h3><p>它负责把宿主机 GPU、驱动库和设备挂载到 Docker 容器内，使容器里的 <code>nvidia-smi</code> 和 PyTorch 能够访问 GPU。</p>
+<h3 id="2-5-Tensor-Parallel"><a href="#2-5-Tensor-Parallel" class="headerlink" title="2.5 Tensor Parallel"></a>2.5 Tensor Parallel</h3><p>大模型无法放入一张 GPU 时，可以将一个模型切分到多张 GPU 上运行。vLLM 参数 <code>--tensor-parallel-size</code> 或 <code>-tp</code> 表示参与推理的 GPU 数量。</p>
+<hr>
+<h2 id="3-测试前的安全检查"><a href="#3-测试前的安全检查" class="headerlink" title="3. 测试前的安全检查"></a>3. 测试前的安全检查</h2><h3 id="3-1-确认服务器信息"><a href="#3-1-确认服务器信息" class="headerlink" title="3.1 确认服务器信息"></a>3.1 确认服务器信息</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cat</span> /etc/os-release</span><br><span class="line"><span class="built_in">uname</span> -a</span><br><span class="line">lscpu</span><br><span class="line">free -h</span><br><span class="line"><span class="built_in">df</span> -h</span><br><span class="line">lsblk</span><br></pre></td></tr></table></figure>
+
+<p>确认：</p>
+<ul>
+<li>系统是否为 Ubuntu 22.04 或团队约定版本；</li>
+<li>是否有 sudo 权限；</li>
+<li><code>/data</code> 或模型目录是否有足够磁盘空间；</li>
+<li>是否有外网、内网镜像仓库和模型仓库访问权限；</li>
+<li>当前服务器是否独占，避免影响其他任务。</li>
+</ul>
+<h3 id="3-2-记录测试基线"><a href="#3-2-记录测试基线" class="headerlink" title="3.2 记录测试基线"></a>3.2 记录测试基线</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">date</span></span><br><span class="line">hostname</span><br><span class="line">nvidia-smi -L 2&gt;/dev/null || <span class="literal">true</span></span><br></pre></td></tr></table></figure>
+
+<p>建议提前记录：</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>服务器</td>
+<td>主机名、IP、区域</td>
+</tr>
+<tr>
+<td>GPU</td>
+<td>型号、数量、显存、拓扑</td>
+</tr>
+<tr>
+<td>Driver</td>
+<td><code>nvidia-smi</code> 版本</td>
+</tr>
+<tr>
+<td>CUDA</td>
+<td><code>nvcc -V</code> 和 PyTorch CUDA</td>
+</tr>
+<tr>
+<td>Fabric Manager</td>
+<td>版本和服务状态</td>
+</tr>
+<tr>
+<td>Docker</td>
+<td>Docker 版本</td>
+</tr>
+<tr>
+<td>vLLM</td>
+<td>镜像版本</td>
+</tr>
+<tr>
+<td>模型</td>
+<td>名称、版本、精度、大小</td>
+</tr>
+<tr>
+<td>测试参数</td>
+<td>输入长度、输出长度、并发、请求数</td>
+</tr>
+</tbody></table>
+<h3 id="3-3-不要直接执行卸载命令"><a href="#3-3-不要直接执行卸载命令" class="headerlink" title="3.3 不要直接执行卸载命令"></a>3.3 不要直接执行卸载命令</h3><p>驱动和 CUDA 卸载会影响整台机器上的其他任务。除非确认是专用测试机，并且已经保存当前版本、配置和回滚方案，否则不要执行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> apt-get purge <span class="string">&#x27;^nvidia-.*&#x27;</span></span><br><span class="line"><span class="built_in">sudo</span> <span class="built_in">rm</span> -rf /usr/local/cuda*</span><br></pre></td></tr></table></figure>
+
+<p>后文的卸载章节只用于专用测试机重装，不是常规部署步骤。</p>
+<hr>
+<h2 id="4-安装和验证-NVIDIA-Driver"><a href="#4-安装和验证-NVIDIA-Driver" class="headerlink" title="4. 安装和验证 NVIDIA Driver"></a>4. 安装和验证 NVIDIA Driver</h2><h3 id="4-1-版本选择原则"><a href="#4-1-版本选择原则" class="headerlink" title="4.1 版本选择原则"></a>4.1 版本选择原则</h3><p>不要只复制原文中的版本号。应先确定：</p>
+<ol>
+<li>H200 服务器厂商推荐的 Driver 版本；</li>
+<li>目标 CUDA Toolkit 要求的最低驱动版本；</li>
+<li>Fabric Manager 是否要求与 Driver 主版本一致；</li>
+<li>PyTorch&#x2F;vLLM 镜像内 CUDA Runtime 的兼容范围。</li>
+</ol>
+<p>原文示例使用过 <code>580.126.09</code> Driver，也使用过 <code>535</code> Fabric Manager 包。<strong>这两个主版本不一定可以直接混用</strong>，实际部署必须使用匹配版本，不能机械照抄。</p>
+<h3 id="4-2-使用本地-deb-仓库安装"><a href="#4-2-使用本地-deb-仓库安装" class="headerlink" title="4.2 使用本地 deb 仓库安装"></a>4.2 使用本地 deb 仓库安装</h3><p>如果拿到 NVIDIA 官方本地仓库包，流程类似：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 示例：文件名和版本以实际下载文件为准</span></span><br><span class="line"><span class="built_in">sudo</span> dpkg -i nvidia-driver-local-repo-ubuntu2204-&lt;version&gt;_amd64.deb</span><br><span class="line"></span><br><span class="line"><span class="comment"># 将本地仓库 key 复制到系统 keyring</span></span><br><span class="line"><span class="built_in">sudo</span> <span class="built_in">cp</span> /var/nvidia-driver-local-repo-ubuntu2204-&lt;version&gt;/*keyring.gpg \</span><br><span class="line">  /usr/share/keyrings/</span><br><span class="line"></span><br><span class="line"><span class="built_in">sudo</span> apt update</span><br><span class="line"><span class="built_in">sudo</span> apt install -y nvidia-driver-&lt;major-version&gt;</span><br></pre></td></tr></table></figure>
+
+<p>安装完成后重启：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> reboot</span><br></pre></td></tr></table></figure>
+
+<p>重启后验证：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">nvidia-smi</span><br><span class="line">nvidia-smi -L</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-3-Driver-验收标准"><a href="#4-3-Driver-验收标准" class="headerlink" title="4.3 Driver 验收标准"></a>4.3 Driver 验收标准</h3><p>至少确认：</p>
+<ul>
+<li>能看到所有 H200；</li>
+<li>GPU 没有 <code>ERR!</code>；</li>
+<li>显存容量符合预期；</li>
+<li>温度和功耗没有明显异常；</li>
+<li>Driver 状态正常；</li>
+<li>多卡之间没有明显掉卡。</li>
+</ul>
+<p>查看 GPU 拓扑：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">nvidia-smi topo -m</span><br></pre></td></tr></table></figure>
+
+<p>重点关注 GPU 之间是否通过 NVLink&#x2F;NVSwitch 或 PCIe 连接，以及后续 Tensor Parallel 是否适合当前拓扑。</p>
+<hr>
+<h2 id="5-安装-CUDA-Toolkit"><a href="#5-安装-CUDA-Toolkit" class="headerlink" title="5. 安装 CUDA Toolkit"></a>5. 安装 CUDA Toolkit</h2><h3 id="5-1-选择-CUDA-版本"><a href="#5-1-选择-CUDA-版本" class="headerlink" title="5.1 选择 CUDA 版本"></a>5.1 选择 CUDA 版本</h3><p>CUDA Toolkit 版本应同时满足：</p>
+<ul>
+<li>H200 和 Driver 的支持范围；</li>
+<li>PyTorch 版本要求；</li>
+<li>vLLM 镜像或本地安装包要求；</li>
+<li>业务侧 CUDA 扩展编译要求。</li>
+</ul>
+<p>如果使用官方 vLLM Docker 镜像，推理运行时通常主要使用镜像内的 CUDA Runtime；宿主机仍然需要兼容的 NVIDIA Driver。不要因为宿主机安装了某个 Toolkit，就默认容器一定使用该版本。</p>
+<h3 id="5-2-安装-Toolkit-示例"><a href="#5-2-安装-Toolkit-示例" class="headerlink" title="5.2 安装 Toolkit 示例"></a>5.2 安装 Toolkit 示例</h3><p>以 CUDA 12.4 的 <code>.run</code> 安装包为例：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">chmod</span> +x cuda_12.4.1_550.54.15_linux.run</span><br><span class="line"></span><br><span class="line"><span class="built_in">sudo</span> sh cuda_12.4.1_550.54.15_linux.run \</span><br><span class="line">  --silent \</span><br><span class="line">  --toolkit \</span><br><span class="line">  --samples \</span><br><span class="line">  --override \</span><br><span class="line">  --installpath=/usr/local/cuda-12.4</span><br></pre></td></tr></table></figure>
+
+<p>安装过程中如果机器已经安装了可用 Driver，通常选择保留现有 Driver，避免 <code>.run</code> 安装包覆盖 apt 安装的 Driver。</p>
+<p>配置环境变量：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cat</span> &gt;&gt; ~/.bashrc &lt;&lt;<span class="string">&#x27;EOF&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">export</span> CUDA_HOME=/usr/local/cuda-12.4</span><br><span class="line"><span class="built_in">export</span> PATH=<span class="variable">$CUDA_HOME</span>/bin:<span class="variable">$PATH</span></span><br><span class="line"><span class="built_in">export</span> LD_LIBRARY_PATH=<span class="variable">$CUDA_HOME</span>/lib64:<span class="variable">$&#123;LD_LIBRARY_PATH:-&#125;</span></span><br><span class="line">EOF</span><br><span class="line"></span><br><span class="line"><span class="built_in">source</span> ~/.bashrc</span><br></pre></td></tr></table></figure>
+
+<p>验证：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">nvcc -V</span><br><span class="line"><span class="built_in">ls</span> -l /usr/local/cuda-12.4</span><br></pre></td></tr></table></figure>
+
+<h3 id="5-3-nvidia-smi-和-nvcc-V-不一致怎么办？"><a href="#5-3-nvidia-smi-和-nvcc-V-不一致怎么办？" class="headerlink" title="5.3 nvidia-smi 和 nvcc -V 不一致怎么办？"></a>5.3 <code>nvidia-smi</code> 和 <code>nvcc -V</code> 不一致怎么办？</h3><p>这是常见现象：</p>
+<ul>
+<li><code>nvidia-smi</code> 显示 Driver 支持的 CUDA 上限；</li>
+<li><code>nvcc -V</code> 显示本机 Toolkit 版本；</li>
+<li>容器内 PyTorch 可能使用第三个 CUDA Runtime 版本。</li>
+</ul>
+<p>只要 Driver、运行时和应用经过兼容性验证，不要求三个数字完全相同。</p>
+<hr>
+<h2 id="6-安装-Fabric-Manager"><a href="#6-安装-Fabric-Manager" class="headerlink" title="6. 安装 Fabric Manager"></a>6. 安装 Fabric Manager</h2><h3 id="6-1-版本必须匹配"><a href="#6-1-版本必须匹配" class="headerlink" title="6.1 版本必须匹配"></a>6.1 版本必须匹配</h3><p>Fabric Manager 通常应与 NVIDIA Driver 主版本匹配。先查看当前 Driver：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">nvidia-smi</span><br></pre></td></tr></table></figure>
+
+<p>再从 NVIDIA 仓库或服务器厂商仓库选择对应版本的 <code>nvidia-fabricmanager</code> 包。</p>
+<h3 id="6-2-安装示例"><a href="#6-2-安装示例" class="headerlink" title="6.2 安装示例"></a>6.2 安装示例</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> dpkg -i nvidia-fabricmanager-&lt;version&gt;_amd64.deb</span><br><span class="line"><span class="built_in">sudo</span> dpkg -i nvidia-fabricmanager-dev-&lt;version&gt;_amd64.deb</span><br><span class="line"></span><br><span class="line"><span class="built_in">sudo</span> systemctl <span class="built_in">enable</span> nvidia-fabricmanager</span><br><span class="line"><span class="built_in">sudo</span> systemctl start nvidia-fabricmanager</span><br><span class="line"><span class="built_in">sudo</span> systemctl status nvidia-fabricmanager</span><br></pre></td></tr></table></figure>
+
+<p>必要时重启：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> reboot</span><br></pre></td></tr></table></figure>
+
+<h3 id="6-3-Fabric-Manager-验证"><a href="#6-3-Fabric-Manager-验证" class="headerlink" title="6.3 Fabric Manager 验证"></a>6.3 Fabric Manager 验证</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">systemctl is-active nvidia-fabricmanager</span><br><span class="line">nvidia-smi</span><br><span class="line">journalctl -u nvidia-fabricmanager --no-pager -n 100</span><br></pre></td></tr></table></figure>
+
+<p>如果服务启动失败，优先检查：</p>
+<ul>
+<li>Driver&#x2F;Fabric Manager 主版本是否一致；</li>
+<li>H200 服务器是否需要 Fabric Manager；</li>
+<li>GPU&#x2F;NVSwitch 固件和硬件状态；</li>
+<li>内核模块是否正常加载。</li>
+</ul>
+<hr>
+<h2 id="7-宿主机-GPU-验证"><a href="#7-宿主机-GPU-验证" class="headerlink" title="7. 宿主机 GPU 验证"></a>7. 宿主机 GPU 验证</h2><h3 id="7-1-基础验证"><a href="#7-1-基础验证" class="headerlink" title="7.1 基础验证"></a>7.1 基础验证</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">nvidia-smi</span><br><span class="line">nvcc -V</span><br></pre></td></tr></table></figure>
+
+<h3 id="7-2-PyTorch-验证"><a href="#7-2-PyTorch-验证" class="headerlink" title="7.2 PyTorch 验证"></a>7.2 PyTorch 验证</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">python3 -c <span class="string">&quot;import torch; print(&#x27;torch=&#x27;, torch.__version__); print(&#x27;torch_cuda=&#x27;, torch.version.cuda); print(&#x27;cuda_available=&#x27;, torch.cuda.is_available()); print(&#x27;device_count=&#x27;, torch.cuda.</span></span><br><span class="line"><span class="string">device_count()); print([torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())])&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>期望结果：</p>
+<ul>
+<li><code>cuda_available=True</code>；</li>
+<li><code>device_count</code> 等于实际 GPU 数量；</li>
+<li>每张卡名称都能正确显示；</li>
+<li>没有 CUDA 初始化异常。</li>
+</ul>
+<h3 id="7-3-常用环境变量"><a href="#7-3-常用环境变量" class="headerlink" title="7.3 常用环境变量"></a>7.3 常用环境变量</h3><p>如果遇到 CUDA 初始化或设备枚举异常，可以临时执行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">export</span> CUDA_DEVICE_ORDER=PCI_BUS_ID</span><br><span class="line"><span class="built_in">export</span> PYTORCH_NVML_BASED_CUDA_CHECK=1</span><br><span class="line"><span class="built_in">export</span> CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7</span><br></pre></td></tr></table></figure>
+
+<p>再重新执行 PyTorch 验证。不要一看到 <code>CUDA error 802</code> 就直接认为是环境变量问题，还要检查 Fabric Manager、驱动日志和 GPU 拓扑。</p>
+<hr>
+<h2 id="8-安装-Docker-和-NVIDIA-Container-Toolkit"><a href="#8-安装-Docker-和-NVIDIA-Container-Toolkit" class="headerlink" title="8. 安装 Docker 和 NVIDIA Container Toolkit"></a>8. 安装 Docker 和 NVIDIA Container Toolkit</h2><h3 id="8-1-安装-Docker"><a href="#8-1-安装-Docker" class="headerlink" title="8.1 安装 Docker"></a>8.1 安装 Docker</h3><p>如果服务器已有 Docker，先检查：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">docker version</span><br><span class="line">docker info</span><br></pre></td></tr></table></figure>
+
+<p>没有安装时，可以使用公司或团队认可的镜像源。以 Ubuntu 为例：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> apt update</span><br><span class="line"><span class="built_in">sudo</span> apt install -y \</span><br><span class="line">  docker-ce \</span><br><span class="line">  docker-ce-cli \</span><br><span class="line">  containerd.io \</span><br><span class="line">  docker-buildx-plugin \</span><br><span class="line">  docker-compose-plugin</span><br><span class="line"></span><br><span class="line"><span class="built_in">sudo</span> systemctl <span class="built_in">enable</span> --now docker</span><br><span class="line">docker version</span><br></pre></td></tr></table></figure>
+
+<h3 id="8-2-安装-NVIDIA-Container-Toolkit"><a href="#8-2-安装-NVIDIA-Container-Toolkit" class="headerlink" title="8.2 安装 NVIDIA Container Toolkit"></a>8.2 安装 NVIDIA Container Toolkit</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> <span class="built_in">mkdir</span> -p /etc/apt/keyrings</span><br><span class="line"></span><br><span class="line">curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey \</span><br><span class="line">  | <span class="built_in">sudo</span> gpg --dearmor -o /etc/apt/keyrings/nvidia-container-toolkit.gpg</span><br><span class="line"></span><br><span class="line">curl -fsSL https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list \</span><br><span class="line">  | sed <span class="string">&#x27;s#deb https://#deb [signed-by=/etc/apt/keyrings/nvidia-container-toolkit.gpg] https://#g&#x27;</span> \</span><br><span class="line">  | <span class="built_in">sudo</span> <span class="built_in">tee</span> /etc/apt/sources.list.d/nvidia-container-toolkit.list</span><br><span class="line"></span><br><span class="line"><span class="built_in">sudo</span> apt update</span><br><span class="line"><span class="built_in">sudo</span> apt install -y nvidia-container-toolkit</span><br><span class="line"></span><br><span class="line"><span class="built_in">sudo</span> nvidia-ctk runtime configure --runtime=docker</span><br><span class="line"><span class="built_in">sudo</span> systemctl restart docker</span><br></pre></td></tr></table></figure>
+
+<h3 id="8-3-容器内-GPU-验证"><a href="#8-3-容器内-GPU-验证" class="headerlink" title="8.3 容器内 GPU 验证"></a>8.3 容器内 GPU 验证</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">docker run --<span class="built_in">rm</span> --gpus all \</span><br><span class="line">  nvidia/cuda:12.4.1-base-ubuntu22.04 \</span><br><span class="line">  nvidia-smi</span><br></pre></td></tr></table></figure>
+
+<p>如果容器内能看到所有 GPU，说明 Docker 到 GPU 的基本链路正常。</p>
+<p>进一步验证 PyTorch：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">docker run --<span class="built_in">rm</span> --gpus all \</span><br><span class="line">  pytorch/pytorch:2.4.0-cuda12.4-cudnn9-runtime \</span><br><span class="line">  python -c <span class="string">&quot;import torch; print(torch.__version__); print(torch.version.cuda); print(torch.cuda.is_available()); print(torch.cuda.device_count())&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>具体镜像版本以实际可用镜像为准。</p>
+<hr>
+<h2 id="9-准备模型和镜像"><a href="#9-准备模型和镜像" class="headerlink" title="9. 准备模型和镜像"></a>9. 准备模型和镜像</h2><h3 id="9-1-确认磁盘空间"><a href="#9-1-确认磁盘空间" class="headerlink" title="9.1 确认磁盘空间"></a>9.1 确认磁盘空间</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">df</span> -h /data</span><br><span class="line"><span class="built_in">du</span> -sh /data/* 2&gt;/dev/null | <span class="built_in">sort</span> -h | <span class="built_in">tail</span></span><br></pre></td></tr></table></figure>
+
+<p>大模型下载需要预留：</p>
+<ul>
+<li>模型文件空间；</li>
+<li>下载临时空间；</li>
+<li>tokenizer 和缓存空间；</li>
+<li>vLLM 日志空间；</li>
+<li>运行时共享内存和缓存空间。</li>
+</ul>
+<h3 id="9-2-使用-ModelScope-下载"><a href="#9-2-使用-ModelScope-下载" class="headerlink" title="9.2 使用 ModelScope 下载"></a>9.2 使用 ModelScope 下载</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">python3 -m pip install -U modelscope \</span><br><span class="line">  -i https://pypi.tuna.tsinghua.edu.cn/simple</span><br><span class="line"></span><br><span class="line"><span class="built_in">mkdir</span> -p /data/models/Qwen/Qwen3-235B-A22B-Instruct-2507-FP8</span><br><span class="line"></span><br><span class="line">modelscope download \</span><br><span class="line">  --model Qwen/Qwen3-235B-A22B-Instruct-2507-FP8 \</span><br><span class="line">  --local_dir /data/models/Qwen/Qwen3-235B-A22B-Instruct-2507-FP8 \</span><br><span class="line">  &gt; /data/modelscope-download.log 2&gt;&amp;1 &amp;</span><br></pre></td></tr></table></figure>
+
+<p>查看下载进度：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">```</span><br><span class="line"></span><br><span class="line">确认模型文件：</span><br><span class="line"></span><br><span class="line">```bash</span><br><span class="line"><span class="built_in">ls</span> -lh /data/models/Qwen/Qwen3-235B-A22B-Instruct-2507-FP8</span><br></pre></td></tr></table></figure>
+
+<h3 id="9-3-使用-Hugging-Face-下载"><a href="#9-3-使用-Hugging-Face-下载" class="headerlink" title="9.3 使用 Hugging Face 下载"></a>9.3 使用 Hugging Face 下载</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">python3 -m pip install -U huggingface_hub hf-transfer</span><br><span class="line"></span><br><span class="line"><span class="built_in">export</span> HF_HUB_ENABLE_HF_TRANSFER=1</span><br><span class="line"><span class="built_in">export</span> HF_HUB_DOWNLOAD_TIMEOUT=30</span><br><span class="line"><span class="comment"># 如果公司环境有统一镜像，再设置 HF_ENDPOINT</span></span><br><span class="line"><span class="comment"># export HF_ENDPOINT=https://&lt;approved-hf-mirror&gt;</span></span><br><span class="line"></span><br><span class="line">hf download \</span><br><span class="line">  Qwen/Qwen3-235B-A22B-Instruct-2507-FP8 \</span><br><span class="line">  --local-dir /data/models/Qwen/Qwen3-235B-A22B-Instruct-2507-FP8</span><br></pre></td></tr></table></figure>
+
+<h3 id="9-4-镜像准备"><a href="#9-4-镜像准备" class="headerlink" title="9.4 镜像准备"></a>9.4 镜像准备</h3><p>优先使用公司内部镜像仓库。没有内部仓库时，按网络和合规要求选择可信镜像源：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">docker images | grep vllm</span><br></pre></td></tr></table></figure>
+
+<p>注意：不要把未经确认的公共代理地址直接用于生产环境。测试环境也应记录镜像的完整名称、Tag 和 Digest：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">--format <span class="string">&#x27;&#123;&#123;index .RepoDigests 0&#125;&#125;&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="10-创建-vLLM-容器"><a href="#10-创建-vLLM-容器" class="headerlink" title="10. 创建 vLLM 容器"></a>10. 创建 vLLM 容器</h2><h3 id="10-1-Docker-方式"><a href="#10-1-Docker-方式" class="headerlink" title="10.1 Docker 方式"></a>10.1 Docker 方式</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">docker run -itd \</span><br><span class="line">  --gpus all \</span><br><span class="line">  --entrypoint bash \</span><br><span class="line">  --shm-size=64g \</span><br><span class="line">  -v /data:/data \</span><br><span class="line">  --name=vllm-0.12.0 \</span><br><span class="line">  vllm/vllm-openai:v0.12.0</span><br></pre></td></tr></table></figure>
+
+<p>进入容器：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">```</span><br><span class="line"></span><br><span class="line">容器内检查：</span><br><span class="line"></span><br><span class="line">```bash</span><br><span class="line">nvidia-smi</span><br><span class="line"><span class="built_in">ls</span> -lh /data/models/Qwen/Qwen3-235B-A22B-Instruct-2507-FP8</span><br><span class="line">python -c <span class="string">&quot;import torch; print(torch.cuda.is_available()); print(torch.cuda.device_count())&quot;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="10-2-使用-nerdctl"><a href="#10-2-使用-nerdctl" class="headerlink" title="10.2 使用 nerdctl"></a>10.2 使用 nerdctl</h3><p>如果环境使用 containerd&#x2F;nerdctl：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">nerdctl -n k8s.io run -it \</span><br><span class="line">  --gpus all \</span><br><span class="line">  --shm-size=64g \</span><br><span class="line">  -v /data:/data \</span><br><span class="line">  --name=vllm-0.12.0 \</span><br><span class="line">  vllm/vllm-openai:v0.12.0 \</span><br><span class="line">  bash</span><br></pre></td></tr></table></figure>
+
+<p>不同版本的 nerdctl 对 <code>--gpus</code> 支持可能不同，遇到问题先查看：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">nerdctl --version</span><br><span class="line">nerdctl run --<span class="built_in">help</span> | grep -i gpu</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="11-启动-vLLM-模型服务"><a href="#11-启动-vLLM-模型服务" class="headerlink" title="11. 启动 vLLM 模型服务"></a>11. 启动 vLLM 模型服务</h2><h3 id="11-1-推荐先使用最小可验证配置"><a href="#11-1-推荐先使用最小可验证配置" class="headerlink" title="11.1 推荐先使用最小可验证配置"></a>11.1 推荐先使用最小可验证配置</h3><p>在容器内执行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">export</span> CUDA_DEVICE_ORDER=PCI_BUS_ID</span><br><span class="line"><span class="built_in">export</span> CUDA_VISIBLE_DEVICES=0,1,2,3</span><br><span class="line"></span><br><span class="line"><span class="built_in">export</span> VLLM_MOE_USE_DEEP_GEMM=0</span><br><span class="line"></span><br><span class="line">vllm serve \</span><br><span class="line">  --host 0.0.0.0 \</span><br><span class="line">  --port 8000 \</span><br><span class="line">  --model /data/models/Qwen/Qwen3-235B-A22B-Instruct-2507-FP8 \</span><br><span class="line">  --served-model-name qwen3-235b-fp8 \</span><br><span class="line">  --tensor-parallel-size 4 \</span><br><span class="line">  --gpu-memory-utilization 0.9 \</span><br><span class="line">  &gt; /data/qwen3-235b-vllm.log 2&gt;&amp;1 &amp;</span><br></pre></td></tr></table></figure>
+
+<p>原文使用了 <code>-tp 4</code>，这里改成完整参数 <code>--tensor-parallel-size 4</code>，更适合初学者理解。</p>
+<h3 id="11-2-参数解释"><a href="#11-2-参数解释" class="headerlink" title="11.2 参数解释"></a>11.2 参数解释</h3><table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--host 0.0.0.0</code></td>
+<td>监听所有容器网卡</td>
+</tr>
+<tr>
+<td><code>--port 8000</code></td>
+<td>OpenAI Compatible API 端口</td>
+</tr>
+<tr>
+<td><code>--model</code></td>
+<td>容器内模型目录</td>
+</tr>
+<tr>
+<td><code>--served-model-name</code></td>
+<td>API 请求中使用的模型名</td>
+</tr>
+<tr>
+<td><code>--tensor-parallel-size 4</code></td>
+<td>使用 4 张 GPU 做 Tensor Parallel</td>
+</tr>
+<tr>
+<td><code>--gpu-memory-utilization 0.9</code></td>
+<td>vLLM 使用约 90% GPU 显存</td>
+</tr>
+<tr>
+<td><code>VLLM_MOE_USE_DEEP_GEMM=0</code></td>
+<td>根据该模型&#x2F;版本的兼容性关闭 DeepGEMM；不是所有环境都必须设置</td>
+</tr>
+</tbody></table>
+<h3 id="11-3-等待服务启动"><a href="#11-3-等待服务启动" class="headerlink" title="11.3 等待服务启动"></a>11.3 等待服务启动</h3><p>vLLM 加载大模型可能需要较长时间。不要以“命令已经返回”或“容器正在运行”判断服务已经可用，应同时检查进程、日志、端口和 API。</p>
+<h4 id="方法一：查看后台进程和日志"><a href="#方法一：查看后台进程和日志" class="headerlink" title="方法一：查看后台进程和日志"></a>方法一：查看后台进程和日志</h4><p>在启动 vLLM 的容器内执行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">pgrep -af <span class="string">&#x27;vllm serve&#x27;</span> || <span class="literal">true</span></span><br><span class="line"><span class="built_in">tail</span> -f /data/qwen3-235b-vllm.log</span><br></pre></td></tr></table></figure>
+
+<p>另开宿主机终端查看容器和 GPU：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">docker ps --filter name=vllm-0.12.0</span><br><span class="line">docker logs --<span class="built_in">tail</span> 100 -f vllm-0.12.0</span><br><span class="line">watch -n 1 nvidia-smi</span><br></pre></td></tr></table></figure>
+
+<p>看到类似“server started”或模型加载完成的日志后，再检查 API。不同 vLLM 版本的日志文本可能不同，不要只依赖某一条固定日志。</p>
+<h4 id="方法二：使用健康检查轮询"><a href="#方法二：使用健康检查轮询" class="headerlink" title="方法二：使用健康检查轮询"></a>方法二：使用健康检查轮询</h4><p>可以在宿主机执行下面的轮询脚本。脚本最多等待 30 分钟，每 5 秒检查一次 <code>/health</code>：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">url=<span class="string">&quot;http://127.0.0.1:8000/health&quot;</span></span><br><span class="line"><span class="built_in">timeout</span>=1800</span><br><span class="line">interval=5</span><br><span class="line">elapsed=0</span><br><span class="line"></span><br><span class="line"><span class="keyword">while</span> ! curl -fsS <span class="string">&quot;<span class="variable">$url</span>&quot;</span> &gt;/dev/null; <span class="keyword">do</span></span><br><span class="line">  <span class="keyword">if</span> [ <span class="string">&quot;<span class="variable">$elapsed</span>&quot;</span> -ge <span class="string">&quot;<span class="variable">$timeout</span>&quot;</span> ]; <span class="keyword">then</span></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">&quot;vLLM 服务等待超时，最后查看日志：&quot;</span></span><br><span class="line">    docker logs --<span class="built_in">tail</span> 200 vllm-0.12.0</span><br><span class="line">    <span class="built_in">exit</span> 1</span><br><span class="line">  <span class="keyword">fi</span></span><br><span class="line">  <span class="built_in">echo</span> <span class="string">&quot;等待 vLLM 启动，已等待 <span class="variable">$&#123;elapsed&#125;</span>s...&quot;</span></span><br><span class="line">  <span class="built_in">sleep</span> <span class="string">&quot;<span class="variable">$interval</span>&quot;</span></span><br><span class="line">  elapsed=$((elapsed + interval))</span><br><span class="line"><span class="keyword">done</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;vLLM 健康检查通过&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>如果当前 vLLM 版本没有 <code>/health</code>，可以用模型列表接口代替：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">curl -fsS http://127.0.0.1:8000/v1/models</span><br></pre></td></tr></table></figure>
+
+<p>也可以先检查端口是否监听：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ss -lntp | grep <span class="string">&#x27;:8000&#x27;</span> || <span class="literal">true</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>注意：</strong> 端口已监听不等于模型已经加载完成；模型列表接口或健康接口成功，才说明服务已经进入可测试状态。服务未就绪时不要开始压测，否则结果会混入启动耗时或请求失败。</p>
+</blockquote>
+<hr>
+<h2 id="12-先做功能验证，再做性能测试"><a href="#12-先做功能验证，再做性能测试" class="headerlink" title="12. 先做功能验证，再做性能测试"></a>12. 先做功能验证，再做性能测试</h2><p>性能测试前必须先确认服务确实能正确返回结果。</p>
+<h3 id="12-1-检查模型列表"><a href="#12-1-检查模型列表" class="headerlink" title="12.1 检查模型列表"></a>12.1 检查模型列表</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">curl -sS http://127.0.0.1:8000/v1/models | python3 -m json.tool</span><br></pre></td></tr></table></figure>
+
+<p>确认返回的模型名与 <code>--served-model-name</code> 一致：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">qwen3-235b-fp8</span><br></pre></td></tr></table></figure>
+
+<h3 id="12-2-发送一条简单请求"><a href="#12-2-发送一条简单请求" class="headerlink" title="12.2 发送一条简单请求"></a>12.2 发送一条简单请求</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">curl -sS http://127.0.0.1:8000/v1/completions \</span><br><span class="line">  -H <span class="string">&#x27;Content-Type: application/json&#x27;</span> \</span><br><span class="line">  -d <span class="string">&#x27;&#123;</span></span><br><span class="line"><span class="string">    &quot;model&quot;: &quot;qwen3-235b-fp8&quot;,</span></span><br><span class="line"><span class="string">    &quot;prompt&quot;: &quot;用一句话介绍 Kubernetes。&quot;,</span></span><br><span class="line"><span class="string">    &quot;max_tokens&quot;: 32,</span></span><br><span class="line"><span class="string">    &quot;temperature&quot;: 0</span></span><br><span class="line"><span class="string">  &#125;&#x27;</span> | python3 -m json.tool</span><br></pre></td></tr></table></figure>
+
+<p>如果使用 Chat Completions 接口：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">curl -sS http://127.0.0.1:8000/v1/chat/completions \</span><br><span class="line">  -H <span class="string">&#x27;Content-Type: application/json&#x27;</span> \</span><br><span class="line">  -d <span class="string">&#x27;&#123;</span></span><br><span class="line"><span class="string">    &quot;model&quot;: &quot;qwen3-235b-fp8&quot;,</span></span><br><span class="line"><span class="string">    &quot;messages&quot;: [&#123;&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;用一句话介绍 Kubernetes。&quot;&#125;],</span></span><br><span class="line"><span class="string">    &quot;max_tokens&quot;: 32,</span></span><br><span class="line"><span class="string">    &quot;temperature&quot;: 0</span></span><br><span class="line"><span class="string">  &#125;&#x27;</span> | python3 -m json.tool</span><br></pre></td></tr></table></figure>
+
+<h3 id="12-3-功能验证通过标准"><a href="#12-3-功能验证通过标准" class="headerlink" title="12.3 功能验证通过标准"></a>12.3 功能验证通过标准</h3><ul>
+<li>HTTP 状态码为 200；</li>
+<li>返回内容非空；</li>
+<li>没有 CUDA、显存、Tokenizer 或模型加载错误；</li>
+<li><code>nvidia-smi</code> 中 GPU 有计算利用率；</li>
+<li>服务日志没有持续报错。</li>
+</ul>
+<hr>
+<h2 id="13-使用-vLLM-进行性能测试"><a href="#13-使用-vLLM-进行性能测试" class="headerlink" title="13. 使用 vLLM 进行性能测试"></a>13. 使用 vLLM 进行性能测试</h2><h3 id="13-1-性能测试原则"><a href="#13-1-性能测试原则" class="headerlink" title="13.1 性能测试原则"></a>13.1 性能测试原则</h3><p>一次性能测试必须固定并记录：</p>
+<ul>
+<li>模型版本和精度；</li>
+<li>GPU 型号和数量；</li>
+<li>Tensor Parallel 数量；</li>
+<li>vLLM 版本；</li>
+<li>输入 Token 长度；</li>
+<li>输出 Token 长度；</li>
+<li>并发数；</li>
+<li>请求总数；</li>
+<li>是否流式返回；</li>
+<li>是否启用 Prefix Cache、量化或特殊优化；</li>
+<li>是否有其他任务占用 GPU。</li>
+</ul>
+<p>否则不同结果不能直接比较。</p>
+<h3 id="13-2-测试-1：长输入、并发-10"><a href="#13-2-测试-1：长输入、并发-10" class="headerlink" title="13.2 测试 1：长输入、并发 10"></a>13.2 测试 1：长输入、并发 10</h3><p>用于观察长上下文场景下的显存、Prefill 和首 Token 延迟：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">vllm bench serve \</span><br><span class="line">  --base-url http://127.0.0.1:8000 \</span><br><span class="line">  --endpoint /v1/completions \</span><br><span class="line">  --model qwen3-235b-fp8 \</span><br><span class="line">  --dataset-name random \</span><br><span class="line">  --num-prompts 40 \</span><br><span class="line">  --max-concurrency 10 \</span><br><span class="line">  --request-rate inf \</span><br><span class="line">  --random-input-len 65536 \</span><br><span class="line">  --random-output-len 2048 \</span><br><span class="line">  --tokenizer /data/models/Qwen/Qwen3-235B-A22B-Instruct-2507-FP8 \</span><br><span class="line">  2&gt;&amp;1 | <span class="built_in">tee</span> /data/input65k-concurrency10-requests40.log</span><br></pre></td></tr></table></figure>
+
+<h3 id="13-3-测试-2：中等输入、并发-20"><a href="#13-3-测试-2：中等输入、并发-20" class="headerlink" title="13.3 测试 2：中等输入、并发 20"></a>13.3 测试 2：中等输入、并发 20</h3><p>用于观察更常见的在线推理吞吐场景：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">vllm bench serve \</span><br><span class="line">  --base-url http://127.0.0.1:8000 \</span><br><span class="line">  --endpoint /v1/completions \</span><br><span class="line">  --model qwen3-235b-fp8 \</span><br><span class="line">  --dataset-name random \</span><br><span class="line">  --num-prompts 100 \</span><br><span class="line">  --max-concurrency 20 \</span><br><span class="line">  --request-rate inf \</span><br><span class="line">  --random-input-len 1024 \</span><br><span class="line">  --random-output-len 4096 \</span><br><span class="line">  --tokenizer /data/models/Qwen/Qwen3-235B-A22B-Instruct-2507-FP8 \</span><br><span class="line">  2&gt;&amp;1 | <span class="built_in">tee</span> /data/input1k-concurrency20-requests100.log</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>原文日志文件名中写了 <code>requests1000</code>，但命令参数是 <code>--num-prompts 100</code>。本手册按实际命令参数使用 <code>requests100</code>，避免结果命名误导。</p>
+</blockquote>
+<h3 id="13-4-关键指标怎么看"><a href="#13-4-关键指标怎么看" class="headerlink" title="13.4 关键指标怎么看"></a>13.4 关键指标怎么看</h3><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>含义</th>
+<th>重点关注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TTFT</td>
+<td>Time To First Token，首 Token 延迟</td>
+<td>用户感知的响应开始速度，长输入时通常更敏感</td>
+</tr>
+<tr>
+<td>TPOT</td>
+<td>Time Per Output Token，生成每个 Token 的平均耗时</td>
+<td>生成阶段速度</td>
+</tr>
+<tr>
+<td>E2E Latency</td>
+<td>单请求端到端延迟</td>
+<td>请求整体完成耗时</td>
+</tr>
+<tr>
+<td>Throughput</td>
+<td>吞吐量，可按请求或 Token 统计</td>
+<td>并发场景下的整体处理能力</td>
+</tr>
+<tr>
+<td>Request Rate</td>
+<td>请求到达速率</td>
+<td>是否以无限速压测</td>
+</tr>
+<tr>
+<td>Concurrency</td>
+<td>同时运行的请求数</td>
+<td>观察并发扩展能力</td>
+</tr>
+<tr>
+<td>GPU Utilization</td>
+<td>GPU 利用率</td>
+<td>判断 GPU 是否吃满或受其他环节限制</td>
+</tr>
+<tr>
+<td>GPU Memory</td>
+<td>显存占用</td>
+<td>判断显存瓶颈和 OOM 风险</td>
+</tr>
+</tbody></table>
+<h3 id="13-5-观察-GPU-和日志"><a href="#13-5-观察-GPU-和日志" class="headerlink" title="13.5 观察 GPU 和日志"></a>13.5 观察 GPU 和日志</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">watch -n 1 nvidia-smi</span><br></pre></td></tr></table></figure>
+
+<p>重点观察：</p>
+<ul>
+<li>所有参与 TP 的 GPU 是否都有显存占用；</li>
+<li>GPU 利用率是否均衡；</li>
+<li>是否有一张卡显著低于其他卡；</li>
+<li>功耗、温度是否异常；</li>
+<li>压测期间是否出现 OOM、NCCL、CUDA 或请求超时。</li>
+</ul>
+<hr>
+<h2 id="14-性能结果记录模板"><a href="#14-性能结果记录模板" class="headerlink" title="14. 性能结果记录模板"></a>14. 性能结果记录模板</h2><p>每组测试都建议保存一行记录：</p>
+<table>
+<thead>
+<tr>
+<th>日期</th>
+<th>GPU</th>
+<th align="right">卡数</th>
+<th>模型</th>
+<th>vLLM</th>
+<th align="right">TP</th>
+<th align="right">输入</th>
+<th align="right">输出</th>
+<th align="right">并发</th>
+<th align="right">请求数</th>
+<th align="right">TTFT</th>
+<th align="right">TPOT</th>
+<th align="right">吞吐</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td></td>
+<td>H200</td>
+<td align="right">4</td>
+<td>Qwen3-235B FP8</td>
+<td>0.12.0</td>
+<td align="right">4</td>
+<td align="right">1024</td>
+<td align="right">4096</td>
+<td align="right">20</td>
+<td align="right">100</td>
+<td align="right"></td>
+<td align="right"></td>
+<td align="right"></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td>H200</td>
+<td align="right">4</td>
+<td>Qwen3-235B FP8</td>
+<td>0.12.0</td>
+<td align="right">4</td>
+<td align="right">65536</td>
+<td align="right">2048</td>
+<td align="right">10</td>
+<td align="right">40</td>
+<td align="right"></td>
+<td align="right"></td>
+<td align="right"></td>
+<td></td>
+</tr>
+</tbody></table>
+<p>同时保存：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">/data/qwen3-235b-vllm.log</span><br><span class="line">/data/input65k-concurrency10-requests40.log</span><br><span class="line">/data/input1k-concurrency20-requests100.log</span><br><span class="line">nvidia-smi -q 输出</span><br><span class="line">nvidia-smi topo -m 输出</span><br><span class="line">docker image inspect 输出</span><br><span class="line">模型目录信息</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="15-常见问题排查"><a href="#15-常见问题排查" class="headerlink" title="15. 常见问题排查"></a>15. 常见问题排查</h2><h3 id="15-1-nvidia-smi-找不到命令或无-GPU"><a href="#15-1-nvidia-smi-找不到命令或无-GPU" class="headerlink" title="15.1 nvidia-smi 找不到命令或无 GPU"></a>15.1 <code>nvidia-smi</code> 找不到命令或无 GPU</h3><p>检查：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">which</span> nvidia-smi</span><br><span class="line">lsmod | grep nvidia</span><br><span class="line">systemctl status nvidia-fabricmanager</span><br><span class="line">journalctl -k --no-pager | grep -i nvidia</span><br></pre></td></tr></table></figure>
+
+<p>可能原因：</p>
+<ul>
+<li>Driver 未安装；</li>
+<li>内核模块没有加载；</li>
+<li>Driver 与内核不兼容；</li>
+<li>GPU 或 NVSwitch 硬件异常；</li>
+<li>Fabric Manager 版本不匹配。</li>
+</ul>
+<h3 id="15-2-容器里看不到-GPU"><a href="#15-2-容器里看不到-GPU" class="headerlink" title="15.2 容器里看不到 GPU"></a>15.2 容器里看不到 GPU</h3><p>检查：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">docker info | grep -i runtime</span><br><span class="line">dpkg -l | grep nvidia-container</span><br><span class="line"><span class="built_in">sudo</span> nvidia-ctk runtime configure --runtime=docker</span><br><span class="line"><span class="built_in">sudo</span> systemctl restart docker</span><br><span class="line">docker run --<span class="built_in">rm</span> --gpus all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi</span><br></pre></td></tr></table></figure>
+
+<h3 id="15-3-CUDA-error-802"><a href="#15-3-CUDA-error-802" class="headerlink" title="15.3 CUDA error 802"></a>15.3 CUDA error 802</h3><p>先记录完整错误，不要直接清理环境。依次检查：</p>
+<ol>
+<li><code>nvidia-smi</code> 是否正常；</li>
+<li>Fabric Manager 是否 active；</li>
+<li>Driver 和 Fabric Manager 是否同版本；</li>
+<li><code>nvidia-smi topo -m</code> 是否正常；</li>
+<li>容器内外 CUDA&#x2F;PyTorch 版本；</li>
+<li>是否有其他进程占用 GPU；</li>
+<li>再尝试环境变量：</li>
+</ol>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">export</span> CUDA_DEVICE_ORDER=PCI_BUS_ID</span><br><span class="line"><span class="built_in">export</span> PYTORCH_NVML_BASED_CUDA_CHECK=1</span><br></pre></td></tr></table></figure>
+
+<h3 id="15-4-vLLM-启动-OOM"><a href="#15-4-vLLM-启动-OOM" class="headerlink" title="15.4 vLLM 启动 OOM"></a>15.4 vLLM 启动 OOM</h3><p>可能原因：</p>
+<ul>
+<li>模型显存需求超过 GPU 总显存；</li>
+<li>Tensor Parallel 卡数不够；</li>
+<li><code>--gpu-memory-utilization</code> 太高；</li>
+<li>其他任务占用显存；</li>
+<li>模型路径或精度与预期不一致；</li>
+<li>KV Cache 或最大上下文配置过大。</li>
+</ul>
+<p>排查：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">nvidia-smi</span><br><span class="line">grep -iE <span class="string">&#x27;oom|memory|cuda|error&#x27;</span> /data/qwen3-235b-vllm.log</span><br></pre></td></tr></table></figure>
+
+<p>可尝试：</p>
+<ul>
+<li>增加 TP 卡数；</li>
+<li>降低 <code>--gpu-memory-utilization</code>；</li>
+<li>减少上下文长度或输出长度；</li>
+<li>确认模型是否是 FP8&#x2F;量化版本；</li>
+<li>停止其他 GPU 任务。</li>
+</ul>
+<h3 id="15-5-NCCL-初始化失败"><a href="#15-5-NCCL-初始化失败" class="headerlink" title="15.5 NCCL 初始化失败"></a>15.5 NCCL 初始化失败</h3><p>检查：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">nvidia-smi topo -m</span><br><span class="line">ip addr</span><br><span class="line">ip route</span><br></pre></td></tr></table></figure>
+
+<p>多卡&#x2F;NVSwitch 场景还要检查：</p>
+<ul>
+<li>GPU 数量是否与 TP 一致；</li>
+<li><code>CUDA_VISIBLE_DEVICES</code> 是否正确；</li>
+<li>容器是否能看到所有 GPU；</li>
+<li>Driver&#x2F;Fabric Manager 是否正常；</li>
+<li>主机名解析和容器网络是否异常。</li>
+</ul>
+<h3 id="15-6-模型下载慢或失败"><a href="#15-6-模型下载慢或失败" class="headerlink" title="15.6 模型下载慢或失败"></a>15.6 模型下载慢或失败</h3><p>检查：</p>
+<ul>
+<li>模型仓库是否需要登录；</li>
+<li>服务器是否能访问仓库；</li>
+<li>磁盘空间是否足够；</li>
+<li>是否有公司内部镜像；</li>
+<li>是否发生断点续传或文件校验失败。</li>
+</ul>
+<p>不要使用未经批准的公共代理下载生产模型或敏感数据。</p>
+<h3 id="15-7-性能结果不稳定"><a href="#15-7-性能结果不稳定" class="headerlink" title="15.7 性能结果不稳定"></a>15.7 性能结果不稳定</h3><p>检查是否改变了：</p>
+<ul>
+<li>GPU 数量；</li>
+<li>TP 配置；</li>
+<li>模型版本；</li>
+<li>输入&#x2F;输出长度；</li>
+<li>并发；</li>
+<li>请求数；</li>
+<li>vLLM 参数；</li>
+<li>GPU 上其他进程；</li>
+<li>温度和功耗状态；</li>
+<li>是否是首次请求，是否包含模型预热。</li>
+</ul>
+<p>建议每组测试至少重复 2~3 次，并报告稳定结果和异常结果，而不是只挑最好的一次。</p>
+<hr>
+<h2 id="16-测试完成后的清理"><a href="#16-测试完成后的清理" class="headerlink" title="16. 测试完成后的清理"></a>16. 测试完成后的清理</h2><p>停止 vLLM：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">pkill -f <span class="string">&#x27;vllm serve&#x27;</span> || <span class="literal">true</span></span><br><span class="line">docker stop vllm-0.12.0</span><br><span class="line">docker <span class="built_in">rm</span> vllm-0.12.0</span><br></pre></td></tr></table></figure>
+
+<p>如果只是停止测试，不建议卸载 Driver、CUDA 或 Fabric Manager。只有专用测试机需要切换环境时，才执行卸载，并先保存：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">nvidia-smi</span><br><span class="line">nvcc -V</span><br><span class="line">dpkg -l | grep -E <span class="string">&#x27;nvidia|cuda&#x27;</span></span><br><span class="line">systemctl status nvidia-fabricmanager</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="17-交付验收清单"><a href="#17-交付验收清单" class="headerlink" title="17. 交付验收清单"></a>17. 交付验收清单</h2><h3 id="宿主机"><a href="#宿主机" class="headerlink" title="宿主机"></a>宿主机</h3><ul>
+<li><input disabled="" type="checkbox"> Ubuntu&#x2F;内核版本符合要求；</li>
+<li><input disabled="" type="checkbox"> 所有 H200 可见；</li>
+<li><input disabled="" type="checkbox"> <code>nvidia-smi</code> 正常；</li>
+<li><input disabled="" type="checkbox"> Driver 版本已记录；</li>
+<li><input disabled="" type="checkbox"> CUDA Toolkit 已记录；</li>
+<li><input disabled="" type="checkbox"> Fabric Manager 状态正常；</li>
+<li><input disabled="" type="checkbox"> GPU 拓扑已记录；</li>
+<li><input disabled="" type="checkbox"> 磁盘和网络满足模型下载要求。</li>
+</ul>
+<h3 id="容器"><a href="#容器" class="headerlink" title="容器"></a>容器</h3><ul>
+<li><input disabled="" type="checkbox"> Docker&#x2F;containerd 正常；</li>
+<li><input disabled="" type="checkbox"> NVIDIA Container Toolkit 已安装；</li>
+<li><input disabled="" type="checkbox"> 容器内 <code>nvidia-smi</code> 正常；</li>
+<li><input disabled="" type="checkbox"> 容器内 PyTorch CUDA 可用；</li>
+<li><input disabled="" type="checkbox"> 模型目录挂载正确；</li>
+<li><input disabled="" type="checkbox"> 共享内存大小满足要求。</li>
+</ul>
+<h3 id="模型服务"><a href="#模型服务" class="headerlink" title="模型服务"></a>模型服务</h3><ul>
+<li><input disabled="" type="checkbox"> vLLM 版本已记录；</li>
+<li><input disabled="" type="checkbox"> 模型完整下载并可读取；</li>
+<li><input disabled="" type="checkbox"> <code>/v1/models</code> 返回正确模型；</li>
+<li><input disabled="" type="checkbox"> completion&#x2F;chat 请求成功；</li>
+<li><input disabled="" type="checkbox"> 多卡显存和利用率正常；</li>
+<li><input disabled="" type="checkbox"> 日志无持续性错误。</li>
+</ul>
+<h3 id="性能测试"><a href="#性能测试" class="headerlink" title="性能测试"></a>性能测试</h3><ul>
+<li><input disabled="" type="checkbox"> 输入长度已记录；</li>
+<li><input disabled="" type="checkbox"> 输出长度已记录；</li>
+<li><input disabled="" type="checkbox"> 并发数和请求数已记录；</li>
+<li><input disabled="" type="checkbox"> TTFT、TPOT、吞吐量已记录；</li>
+<li><input disabled="" type="checkbox"> GPU 利用率和显存已记录；</li>
+<li><input disabled="" type="checkbox"> 测试结果日志已保存；</li>
+<li><input disabled="" type="checkbox"> 至少有一次重复测试或异常说明。</li>
+</ul>
+<hr>
+<h2 id="18-参考来源"><a href="#18-参考来源" class="headerlink" title="18. 参考来源"></a>18. 参考来源</h2><ul>
+<li>NVIDIA Driver：<a target="_blank" rel="noopener" href="https://www.nvidia.cn/drivers/">https://www.nvidia.cn/drivers/</a></li>
+<li>CUDA Toolkit Archive：<a target="_blank" rel="noopener" href="https://developer.nvidia.com/cuda-toolkit-archive">https://developer.nvidia.com/cuda-toolkit-archive</a></li>
+<li>NVIDIA Container Toolkit：<a target="_blank" rel="noopener" href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/">https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/</a></li>
+<li>vLLM 文档：<a target="_blank" rel="noopener" href="https://docs.vllm.ai/">https://docs.vllm.ai/</a></li>
+<li>ModelScope：<a target="_blank" rel="noopener" href="https://modelscope.cn/">https://modelscope.cn/</a></li>
+<li>Hugging Face Hub：<a target="_blank" rel="noopener" href="https://huggingface.co/docs/huggingface_hub/">https://huggingface.co/docs/huggingface_hub/</a></li>
+</ul>
+<hr>
+<h2 id="19-通用部署时的重点注意事项"><a href="#19-通用部署时的重点注意事项" class="headerlink" title="19. 通用部署时的重点注意事项"></a>19. 通用部署时的重点注意事项</h2><h3 id="19-1-先确认“硬件-模型-框架”组合"><a href="#19-1-先确认“硬件-模型-框架”组合" class="headerlink" title="19.1 先确认“硬件 + 模型 + 框架”组合"></a>19.1 先确认“硬件 + 模型 + 框架”组合</h3><p>下面任意一项变化，都可能导致启动参数和性能结果变化：</p>
+<ul>
+<li>GPU 型号、数量或拓扑变化；</li>
+<li>Driver、CUDA、PyTorch 或 vLLM 版本变化；</li>
+<li>模型版本、参数规模、精度或量化方式变化；</li>
+<li>Tensor Parallel、Pipeline Parallel 或专家并行配置变化；</li>
+<li>输入长度、输出长度、并发和请求速率变化。</li>
+</ul>
+<p>因此不要直接把本手册中的 <code>4 卡 TP</code>、<code>FP8</code>、<code>65536 输入长度</code>视为通用默认值。</p>
+<h3 id="19-2-部署验证和性能验证分开"><a href="#19-2-部署验证和性能验证分开" class="headerlink" title="19.2 部署验证和性能验证分开"></a>19.2 部署验证和性能验证分开</h3><p>推荐顺序：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">GPU 可见</span><br><span class="line">  -&gt; 容器可见</span><br><span class="line">  -&gt; 模型可加载</span><br><span class="line">  -&gt; API 可访问</span><br><span class="line">  -&gt; 单请求正确</span><br><span class="line">  -&gt; 小并发验证</span><br><span class="line">  -&gt; 正式性能测试</span><br></pre></td></tr></table></figure>
+
+<p>每一步失败都先解决当前问题，不要跨阶段排查。</p>
+<h3 id="19-3-性能数据必须可复现"><a href="#19-3-性能数据必须可复现" class="headerlink" title="19.3 性能数据必须可复现"></a>19.3 性能数据必须可复现</h3><p>每次测试至少保存以下信息：</p>
+<ul>
+<li>完整启动命令；</li>
+<li><code>nvidia-smi</code> 和 GPU 拓扑；</li>
+<li>镜像名称、Tag 和 Digest；</li>
+<li>模型名称、版本和本地路径；</li>
+<li>输入&#x2F;输出 Token 长度；</li>
+<li>并发数、请求数和请求速率；</li>
+<li>vLLM 输出日志；</li>
+<li>GPU 利用率、显存、温度和功耗。</li>
+</ul>
+<p>否则只能得到一次“看起来不错”的数字，无法用于版本比较或交付验收。</p>
+<h3 id="19-4-生产环境额外检查"><a href="#19-4-生产环境额外检查" class="headerlink" title="19.4 生产环境额外检查"></a>19.4 生产环境额外检查</h3><p>如果要把单机验证结果用于生产或客户交付，还需要额外确认：</p>
+<ul>
+<li>模型和镜像来源是否合规；</li>
+<li>是否需要鉴权、TLS、限流和审计；</li>
+<li>模型文件和日志是否包含敏感数据；</li>
+<li>是否有多租户 GPU 隔离和配额；</li>
+<li>是否有服务高可用、健康检查和自动拉起；</li>
+<li>是否有模型缓存、磁盘容量和垃圾回收策略；</li>
+<li>是否需要 RoCE&#x2F;InfiniBand、RDMA 或跨节点通信验收；</li>
+<li>是否有明确的 TTFT、TPOT、吞吐量和错误率验收标准。</li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          
+          <div class="post-tags">
+              <a href="/tags/AI/" rel="tag"><i class="fa fa-tag"></i> AI</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/2026/10/20/Pod-VM-OVS-%E8%A3%B8%E9%87%91%E5%B1%9E%E7%BD%91%E7%BB%9C%E6%8E%92%E6%9F%A5%E5%91%BD%E4%BB%A4%E6%89%8B%E5%86%8C/" rel="prev" title="Pod -> VM -> OVS -> 裸金属网络排查命令手册">
+      <i class="fa fa-chevron-left"></i> Pod -> VM -> OVS -> 裸金属网络排查命令手册
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/2026/11/16/rke2%E5%8F%8Arancher%E9%83%A8%E7%BD%B2/" rel="next" title="rke2及rancher部署">
+      rke2及rancher部署 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <ul class="sidebar-nav motion-element">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <!--noindex-->
+      <div class="post-toc-wrap sidebar-panel">
+          <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E6%89%8B%E5%86%8C%E7%9B%AE%E6%A0%87"><span class="nav-number">1.</span> <span class="nav-text">1. 手册目标</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E5%85%88%E7%90%86%E8%A7%A3%E5%87%A0%E4%B8%AA%E6%A6%82%E5%BF%B5"><span class="nav-number">2.</span> <span class="nav-text">2. 先理解几个概念</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-NVIDIA-Driver"><span class="nav-number">2.1.</span> <span class="nav-text">2.1 NVIDIA Driver</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-CUDA-Toolkit"><span class="nav-number">2.2.</span> <span class="nav-text">2.2 CUDA Toolkit</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-Fabric-Manager"><span class="nav-number">2.3.</span> <span class="nav-text">2.3 Fabric Manager</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-4-NVIDIA-Container-Toolkit"><span class="nav-number">2.4.</span> <span class="nav-text">2.4 NVIDIA Container Toolkit</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-5-Tensor-Parallel"><span class="nav-number">2.5.</span> <span class="nav-text">2.5 Tensor Parallel</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E6%B5%8B%E8%AF%95%E5%89%8D%E7%9A%84%E5%AE%89%E5%85%A8%E6%A3%80%E6%9F%A5"><span class="nav-number">3.</span> <span class="nav-text">3. 测试前的安全检查</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-%E7%A1%AE%E8%AE%A4%E6%9C%8D%E5%8A%A1%E5%99%A8%E4%BF%A1%E6%81%AF"><span class="nav-number">3.1.</span> <span class="nav-text">3.1 确认服务器信息</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-%E8%AE%B0%E5%BD%95%E6%B5%8B%E8%AF%95%E5%9F%BA%E7%BA%BF"><span class="nav-number">3.2.</span> <span class="nav-text">3.2 记录测试基线</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-%E4%B8%8D%E8%A6%81%E7%9B%B4%E6%8E%A5%E6%89%A7%E8%A1%8C%E5%8D%B8%E8%BD%BD%E5%91%BD%E4%BB%A4"><span class="nav-number">3.3.</span> <span class="nav-text">3.3 不要直接执行卸载命令</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%AE%89%E8%A3%85%E5%92%8C%E9%AA%8C%E8%AF%81-NVIDIA-Driver"><span class="nav-number">4.</span> <span class="nav-text">4. 安装和验证 NVIDIA Driver</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-%E7%89%88%E6%9C%AC%E9%80%89%E6%8B%A9%E5%8E%9F%E5%88%99"><span class="nav-number">4.1.</span> <span class="nav-text">4.1 版本选择原则</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-%E4%BD%BF%E7%94%A8%E6%9C%AC%E5%9C%B0-deb-%E4%BB%93%E5%BA%93%E5%AE%89%E8%A3%85"><span class="nav-number">4.2.</span> <span class="nav-text">4.2 使用本地 deb 仓库安装</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-Driver-%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86"><span class="nav-number">4.3.</span> <span class="nav-text">4.3 Driver 验收标准</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-%E5%AE%89%E8%A3%85-CUDA-Toolkit"><span class="nav-number">5.</span> <span class="nav-text">5. 安装 CUDA Toolkit</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#5-1-%E9%80%89%E6%8B%A9-CUDA-%E7%89%88%E6%9C%AC"><span class="nav-number">5.1.</span> <span class="nav-text">5.1 选择 CUDA 版本</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-2-%E5%AE%89%E8%A3%85-Toolkit-%E7%A4%BA%E4%BE%8B"><span class="nav-number">5.2.</span> <span class="nav-text">5.2 安装 Toolkit 示例</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-3-nvidia-smi-%E5%92%8C-nvcc-V-%E4%B8%8D%E4%B8%80%E8%87%B4%E6%80%8E%E4%B9%88%E5%8A%9E%EF%BC%9F"><span class="nav-number">5.3.</span> <span class="nav-text">5.3 nvidia-smi 和 nvcc -V 不一致怎么办？</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-%E5%AE%89%E8%A3%85-Fabric-Manager"><span class="nav-number">6.</span> <span class="nav-text">6. 安装 Fabric Manager</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#6-1-%E7%89%88%E6%9C%AC%E5%BF%85%E9%A1%BB%E5%8C%B9%E9%85%8D"><span class="nav-number">6.1.</span> <span class="nav-text">6.1 版本必须匹配</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#6-2-%E5%AE%89%E8%A3%85%E7%A4%BA%E4%BE%8B"><span class="nav-number">6.2.</span> <span class="nav-text">6.2 安装示例</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#6-3-Fabric-Manager-%E9%AA%8C%E8%AF%81"><span class="nav-number">6.3.</span> <span class="nav-text">6.3 Fabric Manager 验证</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#7-%E5%AE%BF%E4%B8%BB%E6%9C%BA-GPU-%E9%AA%8C%E8%AF%81"><span class="nav-number">7.</span> <span class="nav-text">7. 宿主机 GPU 验证</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#7-1-%E5%9F%BA%E7%A1%80%E9%AA%8C%E8%AF%81"><span class="nav-number">7.1.</span> <span class="nav-text">7.1 基础验证</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#7-2-PyTorch-%E9%AA%8C%E8%AF%81"><span class="nav-number">7.2.</span> <span class="nav-text">7.2 PyTorch 验证</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#7-3-%E5%B8%B8%E7%94%A8%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F"><span class="nav-number">7.3.</span> <span class="nav-text">7.3 常用环境变量</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#8-%E5%AE%89%E8%A3%85-Docker-%E5%92%8C-NVIDIA-Container-Toolkit"><span class="nav-number">8.</span> <span class="nav-text">8. 安装 Docker 和 NVIDIA Container Toolkit</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#8-1-%E5%AE%89%E8%A3%85-Docker"><span class="nav-number">8.1.</span> <span class="nav-text">8.1 安装 Docker</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-2-%E5%AE%89%E8%A3%85-NVIDIA-Container-Toolkit"><span class="nav-number">8.2.</span> <span class="nav-text">8.2 安装 NVIDIA Container Toolkit</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-3-%E5%AE%B9%E5%99%A8%E5%86%85-GPU-%E9%AA%8C%E8%AF%81"><span class="nav-number">8.3.</span> <span class="nav-text">8.3 容器内 GPU 验证</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#9-%E5%87%86%E5%A4%87%E6%A8%A1%E5%9E%8B%E5%92%8C%E9%95%9C%E5%83%8F"><span class="nav-number">9.</span> <span class="nav-text">9. 准备模型和镜像</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#9-1-%E7%A1%AE%E8%AE%A4%E7%A3%81%E7%9B%98%E7%A9%BA%E9%97%B4"><span class="nav-number">9.1.</span> <span class="nav-text">9.1 确认磁盘空间</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#9-2-%E4%BD%BF%E7%94%A8-ModelScope-%E4%B8%8B%E8%BD%BD"><span class="nav-number">9.2.</span> <span class="nav-text">9.2 使用 ModelScope 下载</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#9-3-%E4%BD%BF%E7%94%A8-Hugging-Face-%E4%B8%8B%E8%BD%BD"><span class="nav-number">9.3.</span> <span class="nav-text">9.3 使用 Hugging Face 下载</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#9-4-%E9%95%9C%E5%83%8F%E5%87%86%E5%A4%87"><span class="nav-number">9.4.</span> <span class="nav-text">9.4 镜像准备</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#10-%E5%88%9B%E5%BB%BA-vLLM-%E5%AE%B9%E5%99%A8"><span class="nav-number">10.</span> <span class="nav-text">10. 创建 vLLM 容器</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#10-1-Docker-%E6%96%B9%E5%BC%8F"><span class="nav-number">10.1.</span> <span class="nav-text">10.1 Docker 方式</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#10-2-%E4%BD%BF%E7%94%A8-nerdctl"><span class="nav-number">10.2.</span> <span class="nav-text">10.2 使用 nerdctl</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#11-%E5%90%AF%E5%8A%A8-vLLM-%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1"><span class="nav-number">11.</span> <span class="nav-text">11. 启动 vLLM 模型服务</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#11-1-%E6%8E%A8%E8%8D%90%E5%85%88%E4%BD%BF%E7%94%A8%E6%9C%80%E5%B0%8F%E5%8F%AF%E9%AA%8C%E8%AF%81%E9%85%8D%E7%BD%AE"><span class="nav-number">11.1.</span> <span class="nav-text">11.1 推荐先使用最小可验证配置</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#11-2-%E5%8F%82%E6%95%B0%E8%A7%A3%E9%87%8A"><span class="nav-number">11.2.</span> <span class="nav-text">11.2 参数解释</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#11-3-%E7%AD%89%E5%BE%85%E6%9C%8D%E5%8A%A1%E5%90%AF%E5%8A%A8"><span class="nav-number">11.3.</span> <span class="nav-text">11.3 等待服务启动</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%96%B9%E6%B3%95%E4%B8%80%EF%BC%9A%E6%9F%A5%E7%9C%8B%E5%90%8E%E5%8F%B0%E8%BF%9B%E7%A8%8B%E5%92%8C%E6%97%A5%E5%BF%97"><span class="nav-number">11.3.1.</span> <span class="nav-text">方法一：查看后台进程和日志</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%96%B9%E6%B3%95%E4%BA%8C%EF%BC%9A%E4%BD%BF%E7%94%A8%E5%81%A5%E5%BA%B7%E6%A3%80%E6%9F%A5%E8%BD%AE%E8%AF%A2"><span class="nav-number">11.3.2.</span> <span class="nav-text">方法二：使用健康检查轮询</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#12-%E5%85%88%E5%81%9A%E5%8A%9F%E8%83%BD%E9%AA%8C%E8%AF%81%EF%BC%8C%E5%86%8D%E5%81%9A%E6%80%A7%E8%83%BD%E6%B5%8B%E8%AF%95"><span class="nav-number">12.</span> <span class="nav-text">12. 先做功能验证，再做性能测试</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#12-1-%E6%A3%80%E6%9F%A5%E6%A8%A1%E5%9E%8B%E5%88%97%E8%A1%A8"><span class="nav-number">12.1.</span> <span class="nav-text">12.1 检查模型列表</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#12-2-%E5%8F%91%E9%80%81%E4%B8%80%E6%9D%A1%E7%AE%80%E5%8D%95%E8%AF%B7%E6%B1%82"><span class="nav-number">12.2.</span> <span class="nav-text">12.2 发送一条简单请求</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#12-3-%E5%8A%9F%E8%83%BD%E9%AA%8C%E8%AF%81%E9%80%9A%E8%BF%87%E6%A0%87%E5%87%86"><span class="nav-number">12.3.</span> <span class="nav-text">12.3 功能验证通过标准</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#13-%E4%BD%BF%E7%94%A8-vLLM-%E8%BF%9B%E8%A1%8C%E6%80%A7%E8%83%BD%E6%B5%8B%E8%AF%95"><span class="nav-number">13.</span> <span class="nav-text">13. 使用 vLLM 进行性能测试</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#13-1-%E6%80%A7%E8%83%BD%E6%B5%8B%E8%AF%95%E5%8E%9F%E5%88%99"><span class="nav-number">13.1.</span> <span class="nav-text">13.1 性能测试原则</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#13-2-%E6%B5%8B%E8%AF%95-1%EF%BC%9A%E9%95%BF%E8%BE%93%E5%85%A5%E3%80%81%E5%B9%B6%E5%8F%91-10"><span class="nav-number">13.2.</span> <span class="nav-text">13.2 测试 1：长输入、并发 10</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#13-3-%E6%B5%8B%E8%AF%95-2%EF%BC%9A%E4%B8%AD%E7%AD%89%E8%BE%93%E5%85%A5%E3%80%81%E5%B9%B6%E5%8F%91-20"><span class="nav-number">13.3.</span> <span class="nav-text">13.3 测试 2：中等输入、并发 20</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#13-4-%E5%85%B3%E9%94%AE%E6%8C%87%E6%A0%87%E6%80%8E%E4%B9%88%E7%9C%8B"><span class="nav-number">13.4.</span> <span class="nav-text">13.4 关键指标怎么看</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#13-5-%E8%A7%82%E5%AF%9F-GPU-%E5%92%8C%E6%97%A5%E5%BF%97"><span class="nav-number">13.5.</span> <span class="nav-text">13.5 观察 GPU 和日志</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#14-%E6%80%A7%E8%83%BD%E7%BB%93%E6%9E%9C%E8%AE%B0%E5%BD%95%E6%A8%A1%E6%9D%BF"><span class="nav-number">14.</span> <span class="nav-text">14. 性能结果记录模板</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#15-%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98%E6%8E%92%E6%9F%A5"><span class="nav-number">15.</span> <span class="nav-text">15. 常见问题排查</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#15-1-nvidia-smi-%E6%89%BE%E4%B8%8D%E5%88%B0%E5%91%BD%E4%BB%A4%E6%88%96%E6%97%A0-GPU"><span class="nav-number">15.1.</span> <span class="nav-text">15.1 nvidia-smi 找不到命令或无 GPU</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#15-2-%E5%AE%B9%E5%99%A8%E9%87%8C%E7%9C%8B%E4%B8%8D%E5%88%B0-GPU"><span class="nav-number">15.2.</span> <span class="nav-text">15.2 容器里看不到 GPU</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#15-3-CUDA-error-802"><span class="nav-number">15.3.</span> <span class="nav-text">15.3 CUDA error 802</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#15-4-vLLM-%E5%90%AF%E5%8A%A8-OOM"><span class="nav-number">15.4.</span> <span class="nav-text">15.4 vLLM 启动 OOM</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#15-5-NCCL-%E5%88%9D%E5%A7%8B%E5%8C%96%E5%A4%B1%E8%B4%A5"><span class="nav-number">15.5.</span> <span class="nav-text">15.5 NCCL 初始化失败</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#15-6-%E6%A8%A1%E5%9E%8B%E4%B8%8B%E8%BD%BD%E6%85%A2%E6%88%96%E5%A4%B1%E8%B4%A5"><span class="nav-number">15.6.</span> <span class="nav-text">15.6 模型下载慢或失败</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#15-7-%E6%80%A7%E8%83%BD%E7%BB%93%E6%9E%9C%E4%B8%8D%E7%A8%B3%E5%AE%9A"><span class="nav-number">15.7.</span> <span class="nav-text">15.7 性能结果不稳定</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#16-%E6%B5%8B%E8%AF%95%E5%AE%8C%E6%88%90%E5%90%8E%E7%9A%84%E6%B8%85%E7%90%86"><span class="nav-number">16.</span> <span class="nav-text">16. 测试完成后的清理</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#17-%E4%BA%A4%E4%BB%98%E9%AA%8C%E6%94%B6%E6%B8%85%E5%8D%95"><span class="nav-number">17.</span> <span class="nav-text">17. 交付验收清单</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AE%BF%E4%B8%BB%E6%9C%BA"><span class="nav-number">17.1.</span> <span class="nav-text">宿主机</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AE%B9%E5%99%A8"><span class="nav-number">17.2.</span> <span class="nav-text">容器</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A8%A1%E5%9E%8B%E6%9C%8D%E5%8A%A1"><span class="nav-number">17.3.</span> <span class="nav-text">模型服务</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%80%A7%E8%83%BD%E6%B5%8B%E8%AF%95"><span class="nav-number">17.4.</span> <span class="nav-text">性能测试</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#18-%E5%8F%82%E8%80%83%E6%9D%A5%E6%BA%90"><span class="nav-number">18.</span> <span class="nav-text">18. 参考来源</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#19-%E9%80%9A%E7%94%A8%E9%83%A8%E7%BD%B2%E6%97%B6%E7%9A%84%E9%87%8D%E7%82%B9%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="nav-number">19.</span> <span class="nav-text">19. 通用部署时的重点注意事项</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#19-1-%E5%85%88%E7%A1%AE%E8%AE%A4%E2%80%9C%E7%A1%AC%E4%BB%B6-%E6%A8%A1%E5%9E%8B-%E6%A1%86%E6%9E%B6%E2%80%9D%E7%BB%84%E5%90%88"><span class="nav-number">19.1.</span> <span class="nav-text">19.1 先确认“硬件 + 模型 + 框架”组合</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#19-2-%E9%83%A8%E7%BD%B2%E9%AA%8C%E8%AF%81%E5%92%8C%E6%80%A7%E8%83%BD%E9%AA%8C%E8%AF%81%E5%88%86%E5%BC%80"><span class="nav-number">19.2.</span> <span class="nav-text">19.2 部署验证和性能验证分开</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#19-3-%E6%80%A7%E8%83%BD%E6%95%B0%E6%8D%AE%E5%BF%85%E9%A1%BB%E5%8F%AF%E5%A4%8D%E7%8E%B0"><span class="nav-number">19.3.</span> <span class="nav-text">19.3 性能数据必须可复现</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#19-4-%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%E9%A2%9D%E5%A4%96%E6%A3%80%E6%9F%A5"><span class="nav-number">19.4.</span> <span class="nav-text">19.4 生产环境额外检查</span></a></li></ol></li></ol></div>
+      </div>
+      <!--/noindex-->
+
+      <div class="site-overview-wrap sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="shispring"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">shispring</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">223</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+          
+        <span class="site-state-item-count">18</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+          
+        <span class="site-state-item-count">41</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+      </div>
+        <div class="back-to-top motion-element">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="with-love">
+    <i class="fa fa-heart"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">shispring</span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-area"></i>
+    </span>
+    <span title="站点总字数">NaNm</span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">NaN:aN</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+        
+<div class="busuanzi-count">
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    <span class="post-meta-item" id="busuanzi_container_site_uv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/pisces.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+  
+
+</body>
+</html>
