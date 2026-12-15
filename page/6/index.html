@@ -184,6 +184,241 @@
   
   
   <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://shispring.github.io/2026/01/16/%E6%9E%B6%E6%9E%84%E5%B8%88%E4%B8%8E%E7%A8%8B%E5%BA%8F%E5%91%98%E7%9A%84%E5%85%B3%E9%94%AE%E5%B7%AE%E5%BC%82/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="shispring">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Hexo">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          
+            <a href="/2026/01/16/%E6%9E%B6%E6%9E%84%E5%B8%88%E4%B8%8E%E7%A8%8B%E5%BA%8F%E5%91%98%E7%9A%84%E5%85%B3%E9%94%AE%E5%B7%AE%E5%BC%82/" class="post-title-link" itemprop="url">架构师思维</a>
+        </h2>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2026-01-16 10:22:28" itemprop="dateCreated datePublished" datetime="2026-01-16T10:22:28+08:00">2026-01-16</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="far fa-calendar-check"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2026-04-16 18:21:19" itemprop="dateModified" datetime="2026-04-16T18:21:19+08:00">2026-04-16</time>
+              </span>
+
+          <br>
+            <span class="post-meta-item" title="本文字数">
+              <span class="post-meta-item-icon">
+                <i class="far fa-file-word"></i>
+              </span>
+                <span class="post-meta-item-text">本文字数：</span>
+              <span>2.3k</span>
+            </span>
+            <span class="post-meta-item" title="阅读时长">
+              <span class="post-meta-item-icon">
+                <i class="far fa-clock"></i>
+              </span>
+                <span class="post-meta-item-text">阅读时长 &asymp;</span>
+              <span>2 分钟</span>
+            </span>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+          <h2 id="架构师的四个进化阶段"><a href="#架构师的四个进化阶段" class="headerlink" title="架构师的四个进化阶段"></a>架构师的四个进化阶段</h2><table>
+<thead>
+<tr>
+<th align="left">阶段</th>
+<th align="left">定位</th>
+<th align="left">核心特征 (挑战)</th>
+<th align="left">思维转化</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>第一阶段：域架构师</strong></td>
+<td align="left">技术专家</td>
+<td align="left">追求技术极致（性能、优雅），易陷于“技术竖井”</td>
+<td align="left"><strong>技术合理性 &gt; 一切</strong></td>
+</tr>
+<tr>
+<td align="left"><strong>第二阶段：跨域架构师</strong></td>
+<td align="left">技术外交官</td>
+<td align="left">解决熵增，协调局部与全局的矛盾，面临利益、认知、信息割裂</td>
+<td align="left"><strong>从“实现者”转向“协调者”</strong></td>
+</tr>
+<tr>
+<td align="left"><strong>第三阶段：总架构师</strong></td>
+<td align="left">技术战略家</td>
+<td align="left">对抗不确定性，在技术、商业、组织三维中做决策</td>
+<td align="left"><strong>技术嗅觉 + 商业视野</strong></td>
+</tr>
+<tr>
+<td align="left"><strong>第四阶段：CTO</strong></td>
+<td align="left">商业决策者</td>
+<td align="left">核心考量不是“酷”，而是“企业的长期生存与竞争优势”</td>
+<td align="left"><strong>技术视角下的企业CEO</strong></td>
+</tr>
+</tbody></table>
+<p>注重：商业指标上（成本、效率、风险、体验）思考<br>架构师的最高境界，是在技术理想与商业现实之间，找到让企业长期利益最大化的那个平衡点。</p>
+<hr>
+<h2 id="一、-程序员-vs-架构师：核心思维差异"><a href="#一、-程序员-vs-架构师：核心思维差异" class="headerlink" title="一、 程序员 vs 架构师：核心思维差异"></a>一、 程序员 vs 架构师：核心思维差异</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">普通程序员：拿到需求 → 想用什么技术实现 → 写代码</span><br><span class="line">架构师：拿到需求 → 抽象本质 → 分治拆分 → 评估复用 → 规划迭代 → 设计方案 → 写代码（最后一步）</span><br><span class="line"></span><br><span class="line">时间分配的差异：</span><br><span class="line">● 初级工程师：80%时间写代码，20%时间思考</span><br><span class="line">● 架构师：50%时间思考，30%时间沟通，20%时间写核心代码</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th align="left">维度</th>
+<th align="left">程序员 (Programmer)</th>
+<th align="left">架构师 (Architect)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>关注点</strong></td>
+<td align="left"><strong>How</strong> (怎么实现？)</td>
+<td align="left"><strong>Why &amp; What</strong> (为什么做？做成什么样？)</td>
+</tr>
+<tr>
+<td align="left"><strong>驱动力</strong></td>
+<td align="left">需求实现、技术栈特性、代码质量</td>
+<td align="left">业务痛点、系统约束、长期ROI、演进能力</td>
+</tr>
+<tr>
+<td align="left"><strong>视角</strong></td>
+<td align="left"><strong>微观</strong>：函数、类、模块、算法、bug</td>
+<td align="left"><strong>宏观</strong>：系统边界、交互协议、数据流、运维复杂度</td>
+</tr>
+<tr>
+<td align="left"><strong>核心能力</strong></td>
+<td align="left">编码能力、语言深度、快速交付</td>
+<td align="left">抽象能力、权衡艺术、模式复用、技术洞察</td>
+</tr>
+<tr>
+<td align="left"><strong>价值体现</strong></td>
+<td align="left">功能是否交付，性能是否达标</td>
+<td align="left">系统是否稳定，是否易维护，是否可扩展</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="二、-架构师必备的四大核心思维"><a href="#二、-架构师必备的四大核心思维" class="headerlink" title="二、 架构师必备的四大核心思维"></a>二、 架构师必备的四大核心思维</h2><p>“架构师思维”，本质上是处理<strong>不确定性</strong>与<strong>复杂性</strong>的工具库：</p>
+<h3 id="1-抽象思维-Abstraction-Thinking-——-降维打击"><a href="#1-抽象思维-Abstraction-Thinking-——-降维打击" class="headerlink" title="1. 抽象思维 (Abstraction Thinking) —— 降维打击"></a>1. 抽象思维 (Abstraction Thinking) —— 降维打击</h3><ul>
+<li><strong>本质</strong>：从具体业务中剥离出通用的逻辑与领域模型。</li>
+<li><strong>程序员倾向于</strong>：为了实现功能，直接堆叠 if-else。</li>
+<li><strong>架构师倾向于</strong>：识别业务的<strong>共性</strong>，定义标准接口（Interface），将复杂业务流化（Workflow），用通用组件替代定制逻辑。抽象不是为了炫技，而是为了<strong>解耦</strong>，让系统能够像乐高一样自由组合。</li>
+</ul>
+<h3 id="2-权衡思维-Trade-off-Thinking-——-艺术的核心"><a href="#2-权衡思维-Trade-off-Thinking-——-艺术的核心" class="headerlink" title="2. 权衡思维 (Trade-off Thinking) —— 艺术的核心"></a>2. 权衡思维 (Trade-off Thinking) —— 艺术的核心</h3><ul>
+<li><strong>本质</strong>：天下没有免费的午餐。架构的每一次决策都是一种“妥协”。</li>
+<li><strong>关键点</strong>：所有的选择（微服务 vs 单体、强一致性 vs 最终一致性、缓存 vs 磁盘）都有两面性。架构师的核心工作是<strong>识别约束条件</strong>（时间、人力、业务规模），并在这些约束下选择“最不坏”的方案，而不是追求所谓完美的“最优”方案。</li>
+</ul>
+<h3 id="3-演进思维-Evolutionary-Thinking-——-与时间做朋友"><a href="#3-演进思维-Evolutionary-Thinking-——-与时间做朋友" class="headerlink" title="3. 演进思维 (Evolutionary Thinking) —— 与时间做朋友"></a>3. 演进思维 (Evolutionary Thinking) —— 与时间做朋友</h3><ul>
+<li><strong>本质</strong>：架构不是设计出来的，是生长出来的。</li>
+<li><strong>实践</strong>：拒绝“大爆炸式”的设计（Big Up-Front Design）。架构师会预留系统的<strong>扩展性钩子</strong>（Hooks），确保系统在满足当前需求的同时，当业务量级增加或需求突变时，可以通过局部微调（而非全盘重写）来适应变化。</li>
+</ul>
+<h3 id="4-结构思维-Structure-Thinking-——-规模化的基础"><a href="#4-结构思维-Structure-Thinking-——-规模化的基础" class="headerlink" title="4. 结构思维 (Structure Thinking) —— 规模化的基础"></a>4. 结构思维 (Structure Thinking) —— 规模化的基础</h3><ul>
+<li><strong>本质</strong>：建立系统的“骨架”，确保系统能够承载复杂性。</li>
+<li><strong>实践</strong>：通过分层、领域驱动设计（DDD）、事件驱动等模式，将混乱的业务逻辑收敛进有序的结构中。它关注的是系统的边界，确保在成百上千人的研发团队中，代码的边界清晰、依赖不混乱、故障不蔓延。</li>
+</ul>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>核心观点是：<strong>架构师的进阶，不是学习更多新技术，而是练习“判断”与“取舍”。</strong> </p>
+<p>程序员是在用代码解决问题，而架构师是在用模型构建系统，并通过“认知上的预见性”来降低未来的不确定性带来的成本。</p>
+<hr>
+<h2 id="层级模型及汇报框架："><a href="#层级模型及汇报框架：" class="headerlink" title="层级模型及汇报框架："></a>层级模型及汇报框架：</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">目标层（为什么做）</span><br><span class="line">战略层（怎么赢）</span><br><span class="line">人（谁来做、做得怎样）</span><br><span class="line">事务层（做了什么）</span><br></pre></td></tr></table></figure>
+
+<h3 id="🔷-1-先判断你面对的是哪种情况"><a href="#🔷-1-先判断你面对的是哪种情况" class="headerlink" title="🔷 1. 先判断你面对的是哪种情况"></a>🔷 1. 先判断你面对的是哪种情况</h3><table>
+<thead>
+<tr>
+<th>情况</th>
+<th>本质</th>
+<th>正确应对</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>信息层级不匹配</td>
+<td>沟通问题</td>
+<td>主动上移，对齐语言</td>
+</tr>
+<tr>
+<td>Leader 目标不清</td>
+<td>结构问题</td>
+<td>反向澄清，帮 leader 说清楚</td>
+</tr>
+<tr>
+<td>真实的权力打压</td>
+<td>关系&#x2F;政治问题</td>
+<td>不是沟通能解决的，需要另作判断</td>
+</tr>
+<tr>
+<td>Leader 风格强势</td>
+<td>风格问题</td>
+<td>适应 + 建立信任，而非一味迎合</td>
+</tr>
+</tbody></table>
+<p><strong>不要把所有问题都归结为”表达不够好”。</strong></p>
+<hr>
+<h3 id="🔷-2-汇报-对话的结构升级：OGSM-表达法"><a href="#🔷-2-汇报-对话的结构升级：OGSM-表达法" class="headerlink" title="🔷 2. 汇报&#x2F;对话的结构升级：OGSM 表达法"></a>🔷 2. 汇报&#x2F;对话的结构升级：OGSM 表达法</h3><p>表达里嵌入层级感：</p>
+<blockquote>
+<p><strong>O（目标）</strong> → 我们这个阶段要达成什么<br><strong>G（目标分解）</strong> → 我负责的部分是什么<br><strong>S（策略）</strong> → 我为什么这样做，不那样做<br><strong>M（度量）</strong> → 结果怎么衡量，现在进展如何</p>
+</blockquote>
+<p>举例：<br>❌ 流水账版：”我本周拜访了 5 个客户，跟进了 3 个方案，还有 2 个在等回复。”<br>✅ 升维版：”为了打透华南市场（目标），我在重点攻头部客户（策略），本周推进了 5 个，其中 2 个已进入决策环节，预计下周可以拿到 Q3 首批订单（度量）。”</p>
+<hr>
+<h3 id="🔷-3-主动”翻译”"><a href="#🔷-3-主动”翻译”" class="headerlink" title="🔷 3. 主动”翻译”"></a>🔷 3. 主动”翻译”</h3><ul>
+<li>不只汇报”做了什么”，还要说”这说明了什么”</li>
+<li>不只提问题，还要带着”我的判断是 X，你是否认同”</li>
+<li>不只执行，还要偶尔说”我理解我们这样做的原因是 Y，所以我在 Z 上做了取舍”</li>
+</ul>
+<hr>
+<h3 id="🔷-4-反向澄清目标（高阶操作）"><a href="#🔷-4-反向澄清目标（高阶操作）" class="headerlink" title="🔷 4. 反向澄清目标（高阶操作）"></a>🔷 4. 反向澄清目标（高阶操作）</h3><blockquote>
+<p>“我想确认一下，我们这个季度最重要的一件事是 X 还是 Y？这样我可以把资源集中在对的方向上。”</p>
+</blockquote>
+<p>这一招的价值在于：既显示你在战略层思考，又倒逼 leader 澄清自己，还保护了你自己不被模糊目标坑。</p>
+<hr>
+<h3 id="🔷-5-建立”可信度账户”"><a href="#🔷-5-建立”可信度账户”" class="headerlink" title="🔷 5. 建立”可信度账户”"></a>🔷 5. 建立”可信度账户”</h3><p><strong>平时持续存入可信度</strong>：</p>
+<ul>
+<li>主动同步进展（不只是被问才说）</li>
+<li>提前暴露风险（不等出了事再解释）</li>
+<li>偶尔表达你对大局的判断（让 leader 建立”这个人有全局感”的印象）</li>
+</ul>
+<hr>
+<h2 id="总结-1"><a href="#总结-1" class="headerlink" title="总结"></a>总结</h2><ol>
+<li><strong>先诊断</strong>：是沟通问题、结构问题还是权力问题</li>
+<li><strong>再升维</strong>：主动用目标&#x2F;战略语言对话，而不是流水账</li>
+<li><strong>同时澄清</strong>：帮 leader 说清楚他自己也没说清楚的方向</li>
+<li><strong>持续建信</strong>：可信度要提前存，不要危机时才补</li>
+</ol>
+
+      
+    </div>
+
+    
+    
+    
+      <footer class="post-footer">
+        <div class="post-eof"></div>
+      </footer>
+  </article>
+  
+  
+  
+
+      
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
     <link itemprop="mainEntityOfPage" href="https://shispring.github.io/2026/01/12/ksoftirqd%E5%BB%B6%E8%BF%9F%E5%8F%8Abpftrace%E7%94%A8%E6%B3%95/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
@@ -2205,180 +2440,6 @@
   
   
 
-      
-  
-  
-  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
-    <link itemprop="mainEntityOfPage" href="https://shispring.github.io/2025/11/27/Go%E5%B9%B6%E5%8F%91%E7%BC%96%E7%A8%8B%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5%E6%8C%87%E5%8D%97/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="image" content="/images/avatar.jpg">
-      <meta itemprop="name" content="shispring">
-      <meta itemprop="description" content="">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="Hexo">
-    </span>
-      <header class="post-header">
-        <h2 class="post-title" itemprop="name headline">
-          
-            <a href="/2025/11/27/Go%E5%B9%B6%E5%8F%91%E7%BC%96%E7%A8%8B%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5%E6%8C%87%E5%8D%97/" class="post-title-link" itemprop="url">Go并发编程最佳实践指南</a>
-        </h2>
-
-        <div class="post-meta">
-            <span class="post-meta-item">
-              <span class="post-meta-item-icon">
-                <i class="far fa-calendar"></i>
-              </span>
-              <span class="post-meta-item-text">发表于</span>
-
-              <time title="创建时间：2025-11-27 17:55:54" itemprop="dateCreated datePublished" datetime="2025-11-27T17:55:54+08:00">2025-11-27</time>
-            </span>
-              <span class="post-meta-item">
-                <span class="post-meta-item-icon">
-                  <i class="far fa-calendar-check"></i>
-                </span>
-                <span class="post-meta-item-text">更新于</span>
-                <time title="修改时间：2025-12-22 18:38:14" itemprop="dateModified" datetime="2025-12-22T18:38:14+08:00">2025-12-22</time>
-              </span>
-
-          <br>
-            <span class="post-meta-item" title="本文字数">
-              <span class="post-meta-item-icon">
-                <i class="far fa-file-word"></i>
-              </span>
-                <span class="post-meta-item-text">本文字数：</span>
-              <span></span>
-            </span>
-            <span class="post-meta-item" title="阅读时长">
-              <span class="post-meta-item-icon">
-                <i class="far fa-clock"></i>
-              </span>
-                <span class="post-meta-item-text">阅读时长 &asymp;</span>
-              <span>NaN:aN</span>
-            </span>
-
-        </div>
-      </header>
-
-    
-    
-    
-    <div class="post-body" itemprop="articleBody">
-
-      
-          <h1 id="Go-并发编程最佳实践指南"><a href="#Go-并发编程最佳实践指南" class="headerlink" title="Go 并发编程最佳实践指南"></a>Go 并发编程最佳实践指南</h1><h2 id="目录"><a href="#目录" class="headerlink" title="目录"></a>目录</h2><ol>
-<li>errgroup</li>
-<li>sync.WaitGroup</li>
-<li>sync.Mutex</li>
-<li>Channel</li>
-<li>Context</li>
-<li>最佳实践总结</li>
-</ol>
-<hr>
-<h2 id="errgroup"><a href="#errgroup" class="headerlink" title="errgroup"></a>errgroup</h2><h3 id="简介"><a href="#简介" class="headerlink" title="简介"></a>简介</h3><p><code>errgroup</code> 提供了一种优雅的方式来管理一组并发的 goroutine，并统一处理错误。它是 <code>golang.org/x/sync/errgroup</code> 包中的功能。</p>
-<h3 id="特性"><a href="#特性" class="headerlink" title="特性"></a>特性</h3><ul>
-<li>并发执行多个任务</li>
-<li>任意一个任务失败，整体失败</li>
-<li>支持 context 取消</li>
-<li>支持并发限制</li>
-</ul>
-<h3 id="基础用法"><a href="#基础用法" class="headerlink" title="基础用法"></a>基础用法</h3><figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> main</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> (</span><br><span class="line">  <span class="string">&quot;context&quot;</span></span><br><span class="line">  <span class="string">&quot;fmt&quot;</span></span><br><span class="line">  <span class="string">&quot;golang.org/x/sync/errgroup&quot;</span></span><br><span class="line">  <span class="string">&quot;time&quot;</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">main</span><span class="params">()</span></span> &#123;</span><br><span class="line">  <span class="comment">// 创建 errgroup</span></span><br><span class="line">  group, _ := errgroup.WithContext(context.Background())</span><br><span class="line"></span><br><span class="line">  concurrencyCount := <span class="number">5</span></span><br><span class="line">  group.SetLimit(concurrencyCount)</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 并发执行多个任务</span></span><br><span class="line">  <span class="keyword">for</span> i := <span class="number">1</span>; i &lt;= concurrencyCount; i++ &#123;</span><br><span class="line">    i := i <span class="comment">// 避免闭包问题</span></span><br><span class="line">    group.Go(<span class="function"><span class="keyword">func</span><span class="params">()</span></span> <span class="type">error</span> &#123;</span><br><span class="line">      fmt.Printf(<span class="string">&quot;Task %d started\n&quot;</span>, i)</span><br><span class="line">      time.Sleep(time.Second)</span><br><span class="line">      fmt.Printf(<span class="string">&quot;Task %d completed\n&quot;</span>, i)</span><br><span class="line">      <span class="keyword">return</span> <span class="literal">nil</span></span><br><span class="line">    &#125;)</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 等待所有任务完成</span></span><br><span class="line">  <span class="keyword">if</span> err := group.Wait(); err != <span class="literal">nil</span> &#123;</span><br><span class="line">    fmt.Printf(<span class="string">&quot;Error: %v\n&quot;</span>, err)</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<h3 id="带并发限制的用法"><a href="#带并发限制的用法" class="headerlink" title="带并发限制的用法"></a>带并发限制的用法</h3><figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> main</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> (</span><br><span class="line">  <span class="string">&quot;context&quot;</span></span><br><span class="line">  <span class="string">&quot;fmt&quot;</span></span><br><span class="line">  <span class="string">&quot;golang.org/x/sync/errgroup&quot;</span></span><br><span class="line">  <span class="string">&quot;time&quot;</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">main</span><span class="params">()</span></span> &#123;</span><br><span class="line">  group, _ := errgroup.WithContext(context.Background())</span><br><span class="line">  </span><br><span class="line">  <span class="comment">// 限制并发数为 3</span></span><br><span class="line">  group.SetLimit(<span class="number">3</span>)</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 并发执行 10 个任务</span></span><br><span class="line">  <span class="keyword">for</span> i := <span class="number">1</span>; i &lt;= <span class="number">10</span>; i++ &#123;</span><br><span class="line">    i := i</span><br><span class="line">    group.Go(<span class="function"><span class="keyword">func</span><span class="params">()</span></span> <span class="type">error</span> &#123;</span><br><span class="line">      fmt.Printf(<span class="string">&quot;Task %d started\n&quot;</span>, i)</span><br><span class="line">      time.Sleep(time.Second)</span><br><span class="line">      fmt.Printf(<span class="string">&quot;Task %d completed\n&quot;</span>, i)</span><br><span class="line">      <span class="keyword">return</span> <span class="literal">nil</span></span><br><span class="line">    &#125;)</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">if</span> err := group.Wait(); err != <span class="literal">nil</span> &#123;</span><br><span class="line">    fmt.Printf(<span class="string">&quot;Error: %v\n&quot;</span>, err)</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<h3 id="错误处理"><a href="#错误处理" class="headerlink" title="错误处理"></a>错误处理</h3><figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> main</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> (</span><br><span class="line">  <span class="string">&quot;context&quot;</span></span><br><span class="line">  <span class="string">&quot;fmt&quot;</span></span><br><span class="line">  <span class="string">&quot;golang.org/x/sync/errgroup&quot;</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">main</span><span class="params">()</span></span> &#123;</span><br><span class="line">  group, ctx := errgroup.WithContext(context.Background())</span><br><span class="line"></span><br><span class="line">  group.Go(<span class="function"><span class="keyword">func</span><span class="params">()</span></span> <span class="type">error</span> &#123;</span><br><span class="line">    fmt.Println(<span class="string">&quot;Task 1&quot;</span>)</span><br><span class="line">    <span class="keyword">return</span> <span class="literal">nil</span></span><br><span class="line">  &#125;)</span><br><span class="line"></span><br><span class="line">  group.Go(<span class="function"><span class="keyword">func</span><span class="params">()</span></span> <span class="type">error</span> &#123;</span><br><span class="line">    fmt.Println(<span class="string">&quot;Task 2&quot;</span>)</span><br><span class="line">    <span class="keyword">return</span> fmt.Errorf(<span class="string">&quot;task 2 failed&quot;</span>)</span><br><span class="line">  &#125;)</span><br><span class="line"></span><br><span class="line">  group.Go(<span class="function"><span class="keyword">func</span><span class="params">()</span></span> <span class="type">error</span> &#123;</span><br><span class="line">    fmt.Println(<span class="string">&quot;Task 3&quot;</span>)</span><br><span class="line">    <span class="keyword">return</span> <span class="literal">nil</span></span><br><span class="line">  &#125;)</span><br><span class="line"></span><br><span class="line">  <span class="comment">// Wait 返回第一个错误</span></span><br><span class="line">  <span class="keyword">if</span> err := group.Wait(); err != <span class="literal">nil</span> &#123;</span><br><span class="line">    fmt.Printf(<span class="string">&quot;First error: %v\n&quot;</span>, err)</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<hr>
-<h2 id="sync-WaitGroup"><a href="#sync-WaitGroup" class="headerlink" title="sync.WaitGroup"></a>sync.WaitGroup</h2><h3 id="简介-1"><a href="#简介-1" class="headerlink" title="简介"></a>简介</h3><p><code>WaitGroup</code> 用于等待一组 goroutine 完成，不关心错误处理。</p>
-<h3 id="用法"><a href="#用法" class="headerlink" title="用法"></a>用法</h3><figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> main</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> (</span><br><span class="line">  <span class="string">&quot;fmt&quot;</span></span><br><span class="line">  <span class="string">&quot;sync&quot;</span></span><br><span class="line">  <span class="string">&quot;time&quot;</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">main</span><span class="params">()</span></span> &#123;</span><br><span class="line">  <span class="keyword">var</span> wg sync.WaitGroup</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 添加 3 个 goroutine</span></span><br><span class="line">  wg.Add(<span class="number">3</span>)</span><br><span class="line"></span><br><span class="line">  <span class="keyword">for</span> i := <span class="number">1</span>; i &lt;= <span class="number">3</span>; i++ &#123;</span><br><span class="line">    i := i</span><br><span class="line">    <span class="keyword">go</span> <span class="function"><span class="keyword">func</span><span class="params">()</span></span> &#123;</span><br><span class="line">      <span class="keyword">defer</span> wg.Done() <span class="comment">// 任务完成时调用</span></span><br><span class="line">      fmt.Printf(<span class="string">&quot;Task %d completed\n&quot;</span>, i)</span><br><span class="line">      time.Sleep(time.Second)</span><br><span class="line">    &#125;()</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 等待所有 goroutine 完成</span></span><br><span class="line">  wg.Wait()</span><br><span class="line">  fmt.Println(<span class="string">&quot;All tasks completed&quot;</span>)</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<h3 id="vs-errgroup"><a href="#vs-errgroup" class="headerlink" title="vs errgroup"></a>vs errgroup</h3><table>
-<thead>
-<tr>
-<th>特性</th>
-<th>WaitGroup</th>
-<th>errgroup</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>错误处理</td>
-<td>不支持</td>
-<td>支持</td>
-</tr>
-<tr>
-<td>并发限制</td>
-<td>不支持</td>
-<td>支持</td>
-</tr>
-<tr>
-<td>Context 支持</td>
-<td>不支持</td>
-<td>支持</td>
-</tr>
-<tr>
-<td>使用场景</td>
-<td>简单并发</td>
-<td>复杂并发</td>
-</tr>
-</tbody></table>
-<hr>
-<h2 id="sync-Mutex"><a href="#sync-Mutex" class="headerlink" title="sync.Mutex"></a>sync.Mutex</h2><h3 id="简介-2"><a href="#简介-2" class="headerlink" title="简介"></a>简介</h3><p>用于保护共享数据的互斥锁。</p>
-<h3 id="基础用法-1"><a href="#基础用法-1" class="headerlink" title="基础用法"></a>基础用法</h3><figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> main</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> (</span><br><span class="line">  <span class="string">&quot;fmt&quot;</span></span><br><span class="line">  <span class="string">&quot;sync&quot;</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">main</span><span class="params">()</span></span> &#123;</span><br><span class="line">  <span class="keyword">var</span> mu sync.Mutex</span><br><span class="line">  counter := <span class="number">0</span></span><br><span class="line"></span><br><span class="line">  <span class="keyword">for</span> i := <span class="number">0</span>; i &lt; <span class="number">10</span>; i++ &#123;</span><br><span class="line">    <span class="keyword">go</span> <span class="function"><span class="keyword">func</span><span class="params">()</span></span> &#123;</span><br><span class="line">      mu.Lock()</span><br><span class="line">      counter++</span><br><span class="line">      fmt.Printf(<span class="string">&quot;Counter: %d\n&quot;</span>, counter)</span><br><span class="line">      mu.Unlock()</span><br><span class="line">    &#125;()</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 等待所有 goroutine 完成</span></span><br><span class="line">  time.Sleep(time.Second)</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<h3 id="sync-RWMutex（读写锁）"><a href="#sync-RWMutex（读写锁）" class="headerlink" title="sync.RWMutex（读写锁）"></a>sync.RWMutex（读写锁）</h3><figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> main</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> (</span><br><span class="line">  <span class="string">&quot;fmt&quot;</span></span><br><span class="line">  <span class="string">&quot;sync&quot;</span></span><br><span class="line">  <span class="string">&quot;time&quot;</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">main</span><span class="params">()</span></span> &#123;</span><br><span class="line">  <span class="keyword">var</span> rwmu sync.RWMutex</span><br><span class="line">  data := <span class="keyword">map</span>[<span class="type">string</span>]<span class="type">int</span>&#123;<span class="string">&quot;count&quot;</span>: <span class="number">0</span>&#125;</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 写操作</span></span><br><span class="line">  <span class="keyword">go</span> <span class="function"><span class="keyword">func</span><span class="params">()</span></span> &#123;</span><br><span class="line">    rwmu.Lock()</span><br><span class="line">    data[<span class="string">&quot;count&quot;</span>]++</span><br><span class="line">    rwmu.Unlock()</span><br><span class="line">  &#125;()</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 读操作（可以并发）</span></span><br><span class="line">  <span class="keyword">for</span> i := <span class="number">0</span>; i &lt; <span class="number">5</span>; i++ &#123;</span><br><span class="line">    <span class="keyword">go</span> <span class="function"><span class="keyword">func</span><span class="params">()</span></span> &#123;</span><br><span class="line">      rwmu.RLock()</span><br><span class="line">      fmt.Printf(<span class="string">&quot;Count: %d\n&quot;</span>, data[<span class="string">&quot;count&quot;</span>])</span><br><span class="line">      rwmu.RUnlock()</span><br><span class="line">    &#125;()</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  time.Sleep(time.Second)</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<hr>
-<h2 id="Channel"><a href="#Channel" class="headerlink" title="Channel"></a>Channel</h2><h3 id="简介-3"><a href="#简介-3" class="headerlink" title="简介"></a>简介</h3><p>Channel 是 Go 中用于 goroutine 之间通信的机制。</p>
-<h3 id="基础用法-2"><a href="#基础用法-2" class="headerlink" title="基础用法"></a>基础用法</h3><figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> main</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> (</span><br><span class="line">  <span class="string">&quot;fmt&quot;</span></span><br><span class="line">  <span class="string">&quot;time&quot;</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">main</span><span class="params">()</span></span> &#123;</span><br><span class="line">  <span class="comment">// 创建 channel</span></span><br><span class="line">  ch := <span class="built_in">make</span>(<span class="keyword">chan</span> <span class="type">int</span>, <span class="number">1</span>)</span><br><span class="line"></span><br><span class="line">  <span class="keyword">go</span> <span class="function"><span class="keyword">func</span><span class="params">()</span></span> &#123;</span><br><span class="line">    ch &lt;- <span class="number">42</span> <span class="comment">// 发送</span></span><br><span class="line">  &#125;()</span><br><span class="line"></span><br><span class="line">  value := &lt;-ch <span class="comment">// 接收</span></span><br><span class="line">  fmt.Printf(<span class="string">&quot;Received: %d\n&quot;</span>, value)</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<h3 id="使用-select-处理多个-channel"><a href="#使用-select-处理多个-channel" class="headerlink" title="使用 select 处理多个 channel"></a>使用 select 处理多个 channel</h3><figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> main</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> (</span><br><span class="line">  <span class="string">&quot;fmt&quot;</span></span><br><span class="line">  <span class="string">&quot;time&quot;</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">main</span><span class="params">()</span></span> &#123;</span><br><span class="line">  ch1 := <span class="built_in">make</span>(<span class="keyword">chan</span> <span class="type">string</span>)</span><br><span class="line">  ch2 := <span class="built_in">make</span>(<span class="keyword">chan</span> <span class="type">string</span>)</span><br><span class="line"></span><br><span class="line">  <span class="keyword">go</span> <span class="function"><span class="keyword">func</span><span class="params">()</span></span> &#123;</span><br><span class="line">    time.Sleep(time.Second)</span><br><span class="line">    ch1 &lt;- <span class="string">&quot;result 1&quot;</span></span><br><span class="line">  &#125;()</span><br><span class="line"></span><br><span class="line">  <span class="keyword">go</span> <span class="function"><span class="keyword">func</span><span class="params">()</span></span> &#123;</span><br><span class="line">    time.Sleep(<span class="number">2</span> * time.Second)</span><br><span class="line">    ch2 &lt;- <span class="string">&quot;result 2&quot;</span></span><br><span class="line">  &#125;()</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 等待第一个完成的</span></span><br><span class="line">  <span class="keyword">select</span> &#123;</span><br><span class="line">  <span class="keyword">case</span> res1 := &lt;-ch1:</span><br><span class="line">    fmt.Println(<span class="string">&quot;Got:&quot;</span>, res1)</span><br><span class="line">  <span class="keyword">case</span> res2 := &lt;-ch2:</span><br><span class="line">    fmt.Println(<span class="string">&quot;Got:&quot;</span>, res2)</span><br><span class="line">  <span class="keyword">case</span> &lt;-time.After(<span class="number">3</span> * time.Second):</span><br><span class="line">    fmt.Println(<span class="string">&quot;Timeout&quot;</span>)</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<hr>
-<h2 id="Context"><a href="#Context" class="headerlink" title="Context"></a>Context</h2><h3 id="简介-4"><a href="#简介-4" class="headerlink" title="简介"></a>简介</h3><p>Context 用于控制 goroutine 的生命周期、超时和取消。</p>
-<h3 id="基础用法-3"><a href="#基础用法-3" class="headerlink" title="基础用法"></a>基础用法</h3><figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> main</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> (</span><br><span class="line">  <span class="string">&quot;context&quot;</span></span><br><span class="line">  <span class="string">&quot;fmt&quot;</span></span><br><span class="line">  <span class="string">&quot;time&quot;</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">main</span><span class="params">()</span></span> &#123;</span><br><span class="line">  <span class="comment">// 创建带超时的 context</span></span><br><span class="line">  ctx, cancel := context.WithTimeout(context.Background(), <span class="number">2</span>*time.Second)</span><br><span class="line">  <span class="keyword">defer</span> cancel()</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 模拟耗时操作</span></span><br><span class="line">  <span class="keyword">select</span> &#123;</span><br><span class="line">  <span class="keyword">case</span> &lt;-time.After(<span class="number">3</span> * time.Second):</span><br><span class="line">    fmt.Println(<span class="string">&quot;Operation completed&quot;</span>)</span><br><span class="line">  <span class="keyword">case</span> &lt;-ctx.Done():</span><br><span class="line">    fmt.Println(<span class="string">&quot;Operation cancelled:&quot;</span>, ctx.Err())</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<h3 id="取消-Context"><a href="#取消-Context" class="headerlink" title="取消 Context"></a>取消 Context</h3><figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> main</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> (</span><br><span class="line">  <span class="string">&quot;context&quot;</span></span><br><span class="line">  <span class="string">&quot;fmt&quot;</span></span><br><span class="line">  <span class="string">&quot;sync&quot;</span></span><br><span class="line">  <span class="string">&quot;time&quot;</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">main</span><span class="params">()</span></span> &#123;</span><br><span class="line">  ctx, cancel := context.WithCancel(context.Background())</span><br><span class="line"></span><br><span class="line">  <span class="keyword">var</span> wg sync.WaitGroup</span><br><span class="line">  <span class="keyword">for</span> i := <span class="number">0</span>; i &lt; <span class="number">3</span>; i++ &#123;</span><br><span class="line">    wg.Add(<span class="number">1</span>)</span><br><span class="line">    i := i</span><br><span class="line">    <span class="keyword">go</span> <span class="function"><span class="keyword">func</span><span class="params">()</span></span> &#123;</span><br><span class="line">      <span class="keyword">defer</span> wg.Done()</span><br><span class="line">      <span class="keyword">select</span> &#123;</span><br><span class="line">      <span class="keyword">case</span> &lt;-time.After(<span class="number">5</span> * time.Second):</span><br><span class="line">        fmt.Printf(<span class="string">&quot;Task %d completed\n&quot;</span>, i)</span><br><span class="line">      <span class="keyword">case</span> &lt;-ctx.Done():</span><br><span class="line">        fmt.Printf(<span class="string">&quot;Task %d cancelled\n&quot;</span>, i)</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;()</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 2 秒后取消所有 goroutine</span></span><br><span class="line">  time.Sleep(<span class="number">2</span> * time.Second)</span><br><span class="line">  cancel()</span><br><span class="line"></span><br><span class="line">  wg.Wait()</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<hr>
-<h2 id="最佳实践总结"><a href="#最佳实践总结" class="headerlink" title="最佳实践总结"></a>最佳实践总结</h2><h3 id="1-优先使用-errgroup"><a href="#1-优先使用-errgroup" class="headerlink" title="1. 优先使用 errgroup"></a>1. 优先使用 errgroup</h3><p>当需要管理多个 goroutine 且需要错误处理时，优先使用 <code>errgroup</code>：</p>
-<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">group, ctx := errgroup.WithContext(context.Background())</span><br><span class="line">group.SetLimit(<span class="number">10</span>) <span class="comment">// 限制并发</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> item := <span class="keyword">range</span> items &#123;</span><br><span class="line">  item := item</span><br><span class="line">  group.Go(<span class="function"><span class="keyword">func</span><span class="params">()</span></span> <span class="type">error</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> processItem(ctx, item)</span><br><span class="line">  &#125;)</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> err := group.Wait(); err != <span class="literal">nil</span> &#123;</span><br><span class="line">  log.Error(<span class="string">&quot;Processing failed:&quot;</span>, err)</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<h3 id="2-避免闭包陷阱"><a href="#2-避免闭包陷阱" class="headerlink" title="2. 避免闭包陷阱"></a>2. 避免闭包陷阱</h3><p><strong>错误方式：</strong></p>
-<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> i := <span class="number">0</span>; i &lt; <span class="number">10</span>; i++ &#123;</span><br><span class="line">  <span class="keyword">go</span> <span class="function"><span class="keyword">func</span><span class="params">()</span></span> &#123;</span><br><span class="line">    fmt.Println(i) <span class="comment">// 可能打印 10 次</span></span><br><span class="line">  &#125;()</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p><strong>正确方式：</strong></p>
-<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> i := <span class="number">0</span>; i &lt; <span class="number">10</span>; i++ &#123;</span><br><span class="line">  i := i <span class="comment">// 创建本地副本</span></span><br><span class="line">  <span class="keyword">go</span> <span class="function"><span class="keyword">func</span><span class="params">()</span></span> &#123;</span><br><span class="line">    fmt.Println(i)</span><br><span class="line">  &#125;()</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<h3 id="3-使用-Context-控制超时和取消"><a href="#3-使用-Context-控制超时和取消" class="headerlink" title="3. 使用 Context 控制超时和取消"></a>3. 使用 Context 控制超时和取消</h3><figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">ctx, cancel := context.WithTimeout(context.Background(), <span class="number">5</span>*time.Second)</span><br><span class="line"><span class="keyword">defer</span> cancel()</span><br><span class="line"></span><br><span class="line">group, groupCtx := errgroup.WithContext(ctx)</span><br><span class="line"><span class="comment">// 在 groupCtx 中检查取消信号</span></span><br></pre></td></tr></table></figure>
-
-<h3 id="4-合理设置并发限制"><a href="#4-合理设置并发限制" class="headerlink" title="4. 合理设置并发限制"></a>4. 合理设置并发限制</h3><figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">group := errgroup.Group&#123;&#125;</span><br><span class="line">group.SetLimit(runtime.NumCPU()) <span class="comment">// 根据 CPU 核心数限制</span></span><br></pre></td></tr></table></figure>
-
-<h3 id="5-优雅的错误包装"><a href="#5-优雅的错误包装" class="headerlink" title="5. 优雅的错误包装"></a>5. 优雅的错误包装</h3><figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> err := processItem(ctx, item); err != <span class="literal">nil</span> &#123;</span><br><span class="line">  <span class="keyword">return</span> fmt.Errorf(<span class="string">&quot;process item %d: %w&quot;</span>, item.ID, err)</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<hr>
-<h2 id="参考资源"><a href="#参考资源" class="headerlink" title="参考资源"></a>参考资源</h2><ul>
-<li><a target="_blank" rel="noopener" href="https://golang.org/pkg/sync/">Go sync 包文档</a></li>
-<li><a target="_blank" rel="noopener" href="https://golang.org/pkg/context/">Go context 包文档</a></li>
-<li><a target="_blank" rel="noopener" href="https://pkg.go.dev/golang.org/x/sync/errgroup">golang.org&#x2F;x&#x2F;sync&#x2F;errgroup</a></li>
-<li><a target="_blank" rel="noopener" href="https://golang.org/doc/effective_go#concurrency">Effective Go - Concurrency</a></li>
-</ul>
-
-      
-    </div>
-
-    
-    
-    
-      <footer class="post-footer">
-        <div class="post-eof"></div>
-      </footer>
-  </article>
-  
-  
-  
-
 
   
   <nav class="pagination">
@@ -2450,7 +2511,7 @@
       <div class="site-state-item site-state-posts">
           <a href="/archives/">
         
-          <span class="site-state-item-count">223</span>
+          <span class="site-state-item-count">224</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>

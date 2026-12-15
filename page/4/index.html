@@ -184,6 +184,184 @@
   
   
   <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://shispring.github.io/2026/03/17/%E7%BD%91%E7%BB%9C%E9%9A%94%E7%A6%BB%E6%89%8B%E6%AE%B5/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="shispring">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Hexo">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          
+            <a href="/2026/03/17/%E7%BD%91%E7%BB%9C%E9%9A%94%E7%A6%BB%E6%89%8B%E6%AE%B5/" class="post-title-link" itemprop="url">网络隔离手段</a>
+        </h2>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2026-03-17 20:24:38" itemprop="dateCreated datePublished" datetime="2026-03-17T20:24:38+08:00">2026-03-17</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="far fa-calendar-check"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2026-05-26 19:02:07" itemprop="dateModified" datetime="2026-05-26T19:02:07+08:00">2026-05-26</time>
+              </span>
+
+          <br>
+            <span class="post-meta-item" title="本文字数">
+              <span class="post-meta-item-icon">
+                <i class="far fa-file-word"></i>
+              </span>
+                <span class="post-meta-item-text">本文字数：</span>
+              <span>1.8k</span>
+            </span>
+            <span class="post-meta-item" title="阅读时长">
+              <span class="post-meta-item-icon">
+                <i class="far fa-clock"></i>
+              </span>
+                <span class="post-meta-item-text">阅读时长 &asymp;</span>
+              <span>2 分钟</span>
+            </span>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+          <h2 id="📊-网络隔离手段概览"><a href="#📊-网络隔离手段概览" class="headerlink" title="📊 网络隔离手段概览"></a>📊 网络隔离手段概览</h2><table>
+<thead>
+<tr>
+<th align="left">手段名称</th>
+<th align="left">作用层级</th>
+<th align="left">通俗比喻</th>
+<th align="left">状态特性</th>
+<th align="left">作用范围</th>
+<th align="left">底层核心实现</th>
+<th align="left">备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>安全组</strong></td>
+<td align="left">L3&#x2F;L4（实例网卡）</td>
+<td align="left">虚拟机的”贴身保镖”</td>
+<td align="left"><strong>有状态</strong></td>
+<td align="left">云服务器实例（VM&#x2F;网卡）</td>
+<td align="left">OVS 流表 &#x2F; Netfilter + conntrack</td>
+<td align="left">出站默认放行，入站默认拒绝</td>
+</tr>
+<tr>
+<td align="left"><strong>网络 ACL</strong></td>
+<td align="left">L3&#x2F;L4（子网）</td>
+<td align="left">小区的”无情门卫”</td>
+<td align="left"><strong>无状态</strong></td>
+<td align="left">整个云子网（Subnet）</td>
+<td align="left">SDN 网关硬件表项 &#x2F; OVS 流表</td>
+<td align="left">需手动配置双向规则</td>
+</tr>
+<tr>
+<td align="left"><strong>iptables</strong></td>
+<td align="left">L3&#x2F;L4（OS 内核）</td>
+<td align="left">系统的”安检通道”</td>
+<td align="left"><strong>有&#x2F;无状态均可</strong></td>
+<td align="left">所在操作系统全局</td>
+<td align="left">Linux 内核 Netfilter 钩子</td>
+<td align="left"><code>-m conntrack</code> 可启用状态跟踪</td>
+</tr>
+<tr>
+<td align="left"><strong>BGP 路由策略</strong></td>
+<td align="left">L3（路由层）</td>
+<td align="left">城市的”导航路牌”</td>
+<td align="left"><strong>无状态</strong>（基于路径属性）</td>
+<td align="left">VPC 互联 &#x2F; 混合云边界</td>
+<td align="left">BGP Route-Map &#x2F; Prefix-List 过滤</td>
+<td align="left">通过控制路由可达性间接限流，不检查数据包内容</td>
+</tr>
+<tr>
+<td align="left"><strong>eBPF（如 Cilium）</strong></td>
+<td align="left">L2~L7（内核态）</td>
+<td align="left">底层的”超高速拦截网”</td>
+<td align="left"><strong>有&#x2F;无状态均可</strong></td>
+<td align="left">宿主机 &#x2F; 容器 Pod</td>
+<td align="left">内核态沙盒字节码程序</td>
+<td align="left">可绕开 iptables，性能更优</td>
+</tr>
+<tr>
+<td align="left"><strong>K8s NetworkPolicy</strong></td>
+<td align="left">L3&#x2F;L4（Pod 级）</td>
+<td align="left">容器间的”微隔离”</td>
+<td align="left"><strong>取决于 CNI 实现</strong></td>
+<td align="left">Kubernetes 集群内部</td>
+<td align="left">CNI 插件转换为 iptables 或 eBPF</td>
+<td align="left">策略本身无状态，执行层有状态与否由 CNI 决定</td>
+</tr>
+<tr>
+<td align="left"><strong>mTLS &#x2F; Service Mesh</strong></td>
+<td align="left">L7（应用&#x2F;传输层）</td>
+<td align="left">校验身份的”通行证”</td>
+<td align="left"><strong>有状态</strong></td>
+<td align="left">微服务之间</td>
+<td align="left">证书体系 + Envoy 等代理拦截</td>
+<td align="left">同时解决认证 + 加密 + 授权</td>
+</tr>
+<tr>
+<td align="left"><strong>WAF &#x2F; API 网关</strong></td>
+<td align="left">L7（应用层）</td>
+<td align="left">拆包检查的”X 光机”</td>
+<td align="left"><strong>有状态</strong></td>
+<td align="left">公网→内部业务入口</td>
+<td align="left">Nginx &#x2F; 反向代理应用层解析</td>
+<td align="left">可检测 SQL 注入、XSS 等语义攻击</td>
+</tr>
+<tr>
+<td align="left"><strong>VPC Overlay（隔离）</strong></td>
+<td align="left">L2&#x2F;L3（虚拟网络）</td>
+<td align="left">独立的”专属高架桥”</td>
+<td align="left"><strong>无状态</strong>（基于隧道封装）</td>
+<td align="left">整个 VPC 网络空间</td>
+<td align="left">VXLAN &#x2F; GENEVE + VNI 隔离</td>
+<td align="left">提供网络边界隔离，需配合 SG&#x2F;ACL 限制连接</td>
+</tr>
+</tbody></table>
+<h2 id="关于ovs"><a href="#关于ovs" class="headerlink" title="关于ovs"></a>关于ovs</h2><blockquote>
+<p><a target="_blank" rel="noopener" href="https://www.cnblogs.com/JCpeng/p/15153902.html">https://www.cnblogs.com/JCpeng/p/15153902.html</a><br><a target="_blank" rel="noopener" href="https://segmentfault.com/a/1190000019612525">https://segmentfault.com/a/1190000019612525</a></p>
+</blockquote>
+<h3 id="术语"><a href="#术语" class="headerlink" title="术语"></a>术语</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">bridge：网桥，虚拟交换机。</span><br><span class="line">port：端口，类型有normal、internal、patch、tunnel。每创建一个port，ovs会自动创建一个同名接口interface挂载到该port上。</span><br><span class="line">normal：主机网卡挂载到ovs网桥上，ovs自动创建同名port处理这块网卡进出的数据包。挂载到ovs上的网卡设备不支持分配IP，之前网卡配置的IP不可访问。</span><br><span class="line">internal：ovs创建网桥后默认创建与网桥同名的internal port。只有internal类型端口才支持配置IP。</span><br><span class="line">interface：网络接口设备。port是ovs网桥上的虚拟端口，interface挂载在port上。一般port和interface是一对一的关系，只有在配置port为bond模式后，port和interface是一对多的关系。这个网络接口设备可能是创建internal类型port时ovs自动生成的，也可能是挂载的主机网卡对应的接口。</span><br></pre></td></tr></table></figure>
+
+<h3 id="命令"><a href="#命令" class="headerlink" title="命令"></a>命令</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line">ovs-vsctl 用于控制ovs db</span><br><span class="line">ovs-ofctl 用于管理OpenFlow switch 的 flow</span><br><span class="line">ovs-dpctl 用于管理ovs的datapath</span><br><span class="line">ovs-appctl 用于查询和管理ovs daemon</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">#查看 OVS bridge</span><br><span class="line">ovs-vsctl show</span><br><span class="line"></span><br><span class="line">#查看 bridge</span><br><span class="line">ovs-vsctl list-br</span><br><span class="line"></span><br><span class="line">#查看某 bridge 的 port</span><br><span class="line">ovs-vsctl list-ports br-int</span><br><span class="line"></span><br><span class="line">#查看 interface</span><br><span class="line">ovs-vsctl list interface</span><br><span class="line"></span><br><span class="line">#查看 OpenFlow 流表（非常重要）</span><br><span class="line">ovs-ofctl dump-flows br-int</span><br><span class="line"></span><br><span class="line">#查看 tunnel</span><br><span class="line">ovs-vsctl show | grep vxlan</span><br><span class="line"></span><br><span class="line">#查看 ovsdb</span><br><span class="line">ovsdb-client dump</span><br><span class="line"></span><br><span class="line">#ovs查看控制器列表</span><br><span class="line">ovs-vsctl list controller</span><br></pre></td></tr></table></figure>
+
+      
+    </div>
+
+    
+    
+    
+      <footer class="post-footer">
+        <div class="post-eof"></div>
+      </footer>
+  </article>
+  
+  
+  
+
+      
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
     <link itemprop="mainEntityOfPage" href="https://shispring.github.io/2026/03/17/%E4%B8%AA%E4%BA%BA%E5%8C%BB%E7%96%97%E8%AE%A4%E7%9F%A5%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
@@ -1814,192 +1992,6 @@
   
   
 
-      
-  
-  
-  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
-    <link itemprop="mainEntityOfPage" href="https://shispring.github.io/2026/01/28/%E9%99%90%E6%B5%81%E5%AE%9E%E6%93%8D/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="image" content="/images/avatar.jpg">
-      <meta itemprop="name" content="shispring">
-      <meta itemprop="description" content="">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="Hexo">
-    </span>
-      <header class="post-header">
-        <h2 class="post-title" itemprop="name headline">
-          
-            <a href="/2026/01/28/%E9%99%90%E6%B5%81%E5%AE%9E%E6%93%8D/" class="post-title-link" itemprop="url">限流实操</a>
-        </h2>
-
-        <div class="post-meta">
-            <span class="post-meta-item">
-              <span class="post-meta-item-icon">
-                <i class="far fa-calendar"></i>
-              </span>
-              <span class="post-meta-item-text">发表于</span>
-              
-
-              <time title="创建时间：2026-01-28 17:43:21 / 修改时间：18:22:38" itemprop="dateCreated datePublished" datetime="2026-01-28T17:43:21+08:00">2026-01-28</time>
-            </span>
-
-          <br>
-            <span class="post-meta-item" title="本文字数">
-              <span class="post-meta-item-icon">
-                <i class="far fa-file-word"></i>
-              </span>
-                <span class="post-meta-item-text">本文字数：</span>
-              <span></span>
-            </span>
-            <span class="post-meta-item" title="阅读时长">
-              <span class="post-meta-item-icon">
-                <i class="far fa-clock"></i>
-              </span>
-                <span class="post-meta-item-text">阅读时长 &asymp;</span>
-              <span>NaN:aN</span>
-            </span>
-
-        </div>
-      </header>
-
-    
-    
-    
-    <div class="post-body" itemprop="articleBody">
-
-      
-          <h2 id="限流算法"><a href="#限流算法" class="headerlink" title="限流算法"></a>限流算法</h2><table>
-<thead>
-<tr>
-<th>算法名称</th>
-<th>原理一句话</th>
-<th>优点</th>
-<th>缺点</th>
-<th>典型案例 &#x2F; 场景</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><strong>计数器（Counter）</strong></td>
-<td>累加请求数，超过阈值拒绝</td>
-<td>实现极简单</td>
-<td>无时间维度；洪峰瞬间失效</td>
-<td>Demo &#x2F; 教学</td>
-</tr>
-<tr>
-<td><strong>固定窗口（Fixed Window）</strong></td>
-<td>每个时间窗口内最多 N 次</td>
-<td>简单、易理解</td>
-<td>窗口边界突刺</td>
-<td>简单接口限流</td>
-</tr>
-<tr>
-<td><strong>滑动窗口（Sliding Window）</strong></td>
-<td>统计最近 T 时间内请求数</td>
-<td>平滑、精确</td>
-<td>实现复杂、存储成本高</td>
-<td>SDK &#x2F; API 网关</td>
-</tr>
-<tr>
-<td><strong>漏桶（Leaky Bucket）</strong></td>
-<td>请求进桶，固定速率漏出</td>
-<td>输出稳定、可整形</td>
-<td>不支持突发流量</td>
-<td>网络整形、QoS</td>
-</tr>
-<tr>
-<td>⭐ <strong>令牌桶（Token Bucket）</strong></td>
-<td>定速生成令牌，请求消耗</td>
-<td>支持突发、弹性好</td>
-<td>实现略复杂</td>
-<td><strong>生产主流方案</strong></td>
-</tr>
-</tbody></table>
-<blockquote>
-<p>限流 ≠ 平滑<br>限流 &#x3D; 允许爆发，但要兜底</p>
-</blockquote>
-<h2 id="令牌桶算法"><a href="#令牌桶算法" class="headerlink" title="令牌桶算法"></a>令牌桶算法</h2><h3 id="核心参数"><a href="#核心参数" class="headerlink" title="核心参数"></a>核心参数</h3><table>
-<thead>
-<tr>
-<th>参数</th>
-<th>含义</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>rate</td>
-<td>每秒生成多少令牌</td>
-</tr>
-<tr>
-<td>capacity</td>
-<td>桶最大容量</td>
-</tr>
-<tr>
-<td>tokens</td>
-<td>当前可用令牌</td>
-</tr>
-<tr>
-<td>timestamp</td>
-<td>上次更新时间</td>
-</tr>
-</tbody></table>
-<h3 id="行为特性"><a href="#行为特性" class="headerlink" title="行为特性"></a>行为特性</h3><ul>
-<li>平时没流量 → 令牌累积</li>
-<li>突发流量 → 快速消耗</li>
-<li>超出能力 → 直接拒绝（429）</li>
-</ul>
-<blockquote>
-<p><strong>Lua 在 Redis 中是：单线程、原子执行</strong><br>✅ Redis Lua 脚本执行是 <strong>单线程、原子、阻塞</strong><br>所以不要在 Lua 中做“慢逻辑”。</p>
-</blockquote>
-<p>✅ Redis Lua 脚本不会自动持久化源代码<br>只能通过 <code>EVALSHA</code> 调用。</p>
-<h2 id="结合-docker-compose：完整加载流程"><a href="#结合-docker-compose：完整加载流程" class="headerlink" title="结合 docker-compose：完整加载流程"></a>结合 docker-compose：完整加载流程</h2><h3 id="目录结构"><a href="#目录结构" class="headerlink" title="目录结构"></a>目录结构</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">rate-limit-demo/</span><br><span class="line">├── app.py</span><br><span class="line">├── token_bucket.lua</span><br><span class="line">├── Dockerfile</span><br><span class="line">└── docker-compose.yml</span><br></pre></td></tr></table></figure>
-<h3 id="代码"><a href="#代码" class="headerlink" title="代码"></a>代码</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br></pre></td><td class="code"><pre><span class="line"># cat token_bucket.lua</span><br><span class="line">-- token_bucket.lua</span><br><span class="line">local key = KEYS[1]</span><br><span class="line">local rate = tonumber(ARGV[1])</span><br><span class="line">local capacity = tonumber(ARGV[2])</span><br><span class="line">local now = tonumber(ARGV[3])</span><br><span class="line">local requested = tonumber(ARGV[4])</span><br><span class="line"></span><br><span class="line">local data = redis.call(&quot;HMGET&quot;, key, &quot;tokens&quot;, &quot;timestamp&quot;)</span><br><span class="line">local tokens = tonumber(data[1]) or capacity</span><br><span class="line">local last = tonumber(data[2]) or now</span><br><span class="line"></span><br><span class="line">-- 生成新令牌</span><br><span class="line">local delta = math.max(0, now - last)</span><br><span class="line">tokens = math.min(capacity, tokens + delta * rate)</span><br><span class="line"></span><br><span class="line">if tokens &lt; requested then</span><br><span class="line">    redis.call(&quot;HMSET&quot;, key, &quot;tokens&quot;, tokens, &quot;timestamp&quot;, now)</span><br><span class="line">    return 0</span><br><span class="line">else</span><br><span class="line">    tokens = tokens - requested</span><br><span class="line">    redis.call(&quot;HMSET&quot;, key, &quot;tokens&quot;, tokens, &quot;timestamp&quot;, now)</span><br><span class="line">    return 1</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line"># cat app.py</span><br><span class="line">from fastapi import FastAPI, Request, HTTPException</span><br><span class="line">import redis</span><br><span class="line">import time</span><br><span class="line"></span><br><span class="line">app = FastAPI()</span><br><span class="line"></span><br><span class="line">r = redis.Redis(host=&quot;redis&quot;, port=6379, decode_responses=True)</span><br><span class="line"></span><br><span class="line">with open(&quot;token_bucket.lua&quot;) as f:</span><br><span class="line">    LUA_SCRIPT = r.register_script(f.read())</span><br><span class="line"></span><br><span class="line">RATE = 5</span><br><span class="line">CAPACITY = 10</span><br><span class="line"></span><br><span class="line">@app.get(&quot;/api&quot;)</span><br><span class="line">def api(request: Request):</span><br><span class="line">    now = int(time.time())</span><br><span class="line">    allowed = LUA_SCRIPT(</span><br><span class="line">        keys=[&quot;token_bucket:api&quot;],</span><br><span class="line">        args=[RATE, CAPACITY, now, 1]</span><br><span class="line">    )</span><br><span class="line"></span><br><span class="line">    if allowed == 0:</span><br><span class="line">        raise HTTPException(status_code=429, detail=&quot;Too Many Requests&quot;)</span><br><span class="line"></span><br><span class="line">    return &#123;&quot;msg&quot;: &quot;ok&quot;&#125;</span><br><span class="line"></span><br><span class="line"># cat Dockerfile</span><br><span class="line">FROM docker.io/python:3.12.9</span><br><span class="line"></span><br><span class="line">WORKDIR /app</span><br><span class="line">COPY app.py token_bucket.lua ./</span><br><span class="line">RUN pip install fastapi uvicorn redis</span><br><span class="line"></span><br><span class="line">CMD [&quot;uvicorn&quot;, &quot;app:app&quot;, &quot;--host&quot;, &quot;0.0.0.0&quot;, &quot;--port&quot;, &quot;8000&quot;]</span><br><span class="line"></span><br><span class="line"># cat docker-compose.yml</span><br><span class="line">services:</span><br><span class="line">  api:</span><br><span class="line">    build: .</span><br><span class="line">    ports:</span><br><span class="line">      - &quot;8000:8000&quot;</span><br><span class="line">    depends_on:</span><br><span class="line">      - redis</span><br><span class="line"></span><br><span class="line">  redis:</span><br><span class="line">    image: docker.io/redis:7.4.7</span><br><span class="line">    ports:</span><br><span class="line">      - &quot;6379:6379&quot;</span><br></pre></td></tr></table></figure>
-
-<hr>
-<h3 id="启动顺序"><a href="#启动顺序" class="headerlink" title="启动顺序"></a>启动顺序</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">docker-compose up</span><br><span class="line">   ↓</span><br><span class="line">redis 容器启动</span><br><span class="line">   ↓</span><br><span class="line">api 容器启动</span><br><span class="line">   ↓</span><br><span class="line">Python import app.py</span><br><span class="line">   ↓</span><br><span class="line">读取 token_bucket.lua</span><br><span class="line">   ↓</span><br><span class="line">SCRIPT LOAD 到 Redis</span><br><span class="line">   ↓</span><br><span class="line">返回 SHA1</span><br><span class="line">   ↓</span><br><span class="line">后续请求 → EVALSHA</span><br></pre></td></tr></table></figure>
-<hr>
-<h3 id="启动及验证命令"><a href="#启动及验证命令" class="headerlink" title="启动及验证命令"></a>启动及验证命令</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">#start</span><br><span class="line">docker compose up --build</span><br><span class="line"></span><br><span class="line">#观察token变化</span><br><span class="line">while true; do   curl http://localhost:8000/api;  sleep 0.1; done</span><br><span class="line"></span><br><span class="line">#在宿主机上观测</span><br><span class="line">#装客户端：yum install -y redis</span><br><span class="line">watch -n 0.1 &quot;redis-cli HGETALL token_bucket:api&quot;</span><br><span class="line"></span><br><span class="line">#替代ab的压测方案</span><br><span class="line">hey -n 100 -c 5 -q 5 http://localhost:8000/api</span><br><span class="line"></span><br></pre></td></tr></table></figure>
-<hr>
-<h3 id="✅-初始状态的影响"><a href="#✅-初始状态的影响" class="headerlink" title="✅ 初始状态的影响"></a>✅ 初始状态的影响</h3><table>
-<thead>
-<tr>
-<th>初始状态</th>
-<th>影响</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>令牌桶满</td>
-<td>更友好突发体验</td>
-</tr>
-<tr>
-<td>令牌桶空</td>
-<td>更严格控制 steady 速率</td>
-</tr>
-<tr>
-<td>Warm-Up</td>
-<td>更稳定保护系统</td>
-</tr>
-<tr>
-<td>显式 Bootstrap</td>
-<td>服务重启时更可控</td>
-</tr>
-</tbody></table>
-
-      
-    </div>
-
-    
-    
-    
-      <footer class="post-footer">
-        <div class="post-eof"></div>
-      </footer>
-  </article>
-  
-  
-  
-
 
   
   <nav class="pagination">
@@ -2071,7 +2063,7 @@
       <div class="site-state-item site-state-posts">
           <a href="/archives/">
         
-          <span class="site-state-item-count">223</span>
+          <span class="site-state-item-count">224</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
