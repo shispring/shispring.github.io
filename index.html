@@ -215,7 +215,7 @@
                   <i class="far fa-calendar-check"></i>
                 </span>
                 <span class="post-meta-item-text">更新于</span>
-                <time title="修改时间：2026-12-29 17:14:03" itemprop="dateModified" datetime="2026-12-29T17:14:03+08:00">2026-12-29</time>
+                <time title="修改时间：2026-12-29 17:33:23" itemprop="dateModified" datetime="2026-12-29T17:33:23+08:00">2026-12-29</time>
               </span>
 
           <br>
@@ -964,8 +964,8 @@
 </ul>
 <p>不要只做框架层配置，还要确认硬件、驱动、Runtime、算子和通信库是否形成完整支持链路。</p>
 <hr>
-<h2 id="十五、面试中可以这样总结"><a href="#十五、面试中可以这样总结" class="headerlink" title="十五、面试中可以这样总结"></a>十五、面试中可以这样总结</h2><blockquote>
-<p>我通常会先区分 Prefill 和 Decode 的瓶颈，再从模型权重、KV Cache、批处理调度、Attention Kernel、并行策略和服务治理几个层面进行优化。显存方面，重点关<br>注权重、KV Cache、激活值、临时 Workspace 和内存碎片，其中在线推理最容易随并发增长的是 KV Cache。我会使用 PagedAttention、Continuous Batching、Prefix C<br>ache、KV Cache 量化、GQA&#x2F;MQA、合适的量化格式和上下文限制来控制显存。性能验证不会只看 GPU 利用率，而是同时看 TTFT、TPOT、吞吐量、P95&#x2F;P99、显存带宽、错<br>误率和精度。最终通过基线、定位、单变量实验、灰度和回滚形成闭环。</p>
+<h2 id="十五、总结"><a href="#十五、总结" class="headerlink" title="十五、总结"></a>十五、总结</h2><blockquote>
+<p>通常先区分 Prefill 和 Decode 的瓶颈，再从模型权重、KV Cache、批处理调度、Attention Kernel、并行策略和服务治理几个层面进行优化。显存方面，重点关<br>注权重、KV Cache、激活值、临时 Workspace 和内存碎片，其中在线推理最容易随并发增长的是 KV Cache。使用 PagedAttention、Continuous Batching、Prefix C<br>ache、KV Cache 量化、GQA&#x2F;MQA、合适的量化格式和上下文限制来控制显存。性能验证不会只看 GPU 利用率，而是同时看 TTFT、TPOT、吞吐量、P95&#x2F;P99、显存带宽、错<br>误率和精度。最终通过基线、定位、单变量实验、灰度和回滚形成闭环。</p>
 </blockquote>
 <hr>
 <h2 id="十六、快速检查清单"><a href="#十六、快速检查清单" class="headerlink" title="十六、快速检查清单"></a>十六、快速检查清单</h2><ul>
