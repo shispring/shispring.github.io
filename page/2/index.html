@@ -184,6 +184,313 @@
   
   
   <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://shispring.github.io/2026/06/02/AI-Infra-%E5%9F%BA%E7%A1%80/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="shispring">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Hexo">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          
+            <a href="/2026/06/02/AI-Infra-%E5%9F%BA%E7%A1%80/" class="post-title-link" itemprop="url">AI Infra 基础</a>
+        </h2>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2026-06-02 14:17:06" itemprop="dateCreated datePublished" datetime="2026-06-02T14:17:06+08:00">2026-06-02</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="far fa-calendar-check"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2026-08-04 11:48:17" itemprop="dateModified" datetime="2026-08-04T11:48:17+08:00">2026-08-04</time>
+              </span>
+
+          <br>
+            <span class="post-meta-item" title="本文字数">
+              <span class="post-meta-item-icon">
+                <i class="far fa-file-word"></i>
+              </span>
+                <span class="post-meta-item-text">本文字数：</span>
+              <span>5.6k</span>
+            </span>
+            <span class="post-meta-item" title="阅读时长">
+              <span class="post-meta-item-icon">
+                <i class="far fa-clock"></i>
+              </span>
+                <span class="post-meta-item-text">阅读时长 &asymp;</span>
+              <span>5 分钟</span>
+            </span>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+          <h2 id="AI发展主线"><a href="#AI发展主线" class="headerlink" title="AI发展主线"></a>AI发展主线</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">感知机 → 神经网络 → 深度神经网络 → CNN → RNN → LSTM → Transformer → 大语言模型（GPT、Claude等）</span><br></pre></td></tr></table></figure>
+
+<h2 id="概念"><a href="#概念" class="headerlink" title="概念"></a>概念</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">梯度 = 参数变化对误差的影响程度</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+<h2 id="Transformen结构"><a href="#Transformen结构" class="headerlink" title="Transformen结构"></a>Transformen结构</h2><h2 id="Tokenizer"><a href="#Tokenizer" class="headerlink" title="Tokenizer"></a>Tokenizer</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">https://tiktokenizer.vercel.app/</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h2 id="Embedding"><a href="#Embedding" class="headerlink" title="Embedding"></a>Embedding</h2><h2 id="Attention"><a href="#Attention" class="headerlink" title="Attention"></a>Attention</h2><h2 id="CNN-vs-RNN-vs-Transformer"><a href="#CNN-vs-RNN-vs-Transformer" class="headerlink" title="CNN vs RNN vs Transformer"></a>CNN vs RNN vs Transformer</h2><table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>CNN</th>
+<th>RNN</th>
+<th>Transformer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>全称</td>
+<td>卷积神经网络</td>
+<td>循环神经网络</td>
+<td>注意力网络</td>
+</tr>
+<tr>
+<td>擅长</td>
+<td>图像</td>
+<td>序列</td>
+<td>序列</td>
+</tr>
+<tr>
+<td>输入</td>
+<td>图片</td>
+<td>文本&#x2F;语音</td>
+<td>文本&#x2F;语音&#x2F;图片</td>
+</tr>
+<tr>
+<td>是否考虑顺序</td>
+<td>弱</td>
+<td>强</td>
+<td>强</td>
+</tr>
+<tr>
+<td>并行计算</td>
+<td>强</td>
+<td>弱</td>
+<td>极强</td>
+</tr>
+<tr>
+<td>长距离记忆</td>
+<td>差</td>
+<td>一般</td>
+<td>极强</td>
+</tr>
+<tr>
+<td>训练速度</td>
+<td>快</td>
+<td>慢</td>
+<td>快</td>
+</tr>
+<tr>
+<td>梯度消失</td>
+<td>较少</td>
+<td>非常严重</td>
+<td>基本解决</td>
+</tr>
+<tr>
+<td>梯度爆炸</td>
+<td>少</td>
+<td>常见</td>
+<td>少</td>
+</tr>
+<tr>
+<td>当前主流</td>
+<td>部分场景</td>
+<td>基本淘汰</td>
+<td>绝对主流</td>
+</tr>
+</tbody></table>
+<h2 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h2><blockquote>
+<p><a target="_blank" rel="noopener" href="https://github.com/Infrasys-AI/AIInfra">https://github.com/Infrasys-AI/AIInfra</a><br>神经元：<a target="_blank" rel="noopener" href="https://alexlenail.me/NN-SVG/">https://alexlenail.me/NN-SVG/</a><br><a target="_blank" rel="noopener" href="https://playground.tensorflow.org/">https://playground.tensorflow.org/</a><br><a target="_blank" rel="noopener" href="https://www.geogebra.org/">https://www.geogebra.org/</a><br>大模型系列文章合集: <a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s/3UUy2BOCObvUb7EzcGTBSg">https://mp.weixin.qq.com/s/3UUy2BOCObvUb7EzcGTBSg</a></p>
+</blockquote>
+<h2 id="k8s调度GPU过程"><a href="#k8s调度GPU过程" class="headerlink" title="k8s调度GPU过程"></a>k8s调度GPU过程</h2><blockquote>
+<p><a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s/K_gyC6Fmlb9xquK2x3vH6g">https://mp.weixin.qq.com/s/K_gyC6Fmlb9xquK2x3vH6g</a></p>
+</blockquote>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">NVIDIA Driver</span><br><span class="line">    ↓</span><br><span class="line">NVIDIA Container Toolkit</span><br><span class="line">    ↓</span><br><span class="line">NVIDIA Device Plugin</span><br><span class="line">    ↓</span><br><span class="line">kubelet 注册 nvidia.com/gpu</span><br><span class="line">    ↓</span><br><span class="line">scheduler 根据 nvidia.com/gpu 调度 Pod</span><br><span class="line">    ↓</span><br><span class="line">GPU Pod 启动后使用 GPU</span><br></pre></td></tr></table></figure>
+
+<h2 id="考量事项"><a href="#考量事项" class="headerlink" title="考量事项"></a>考量事项</h2><blockquote>
+<p><a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s/c9A0EnqGN_0HZCGpcHxj6w">https://mp.weixin.qq.com/s/c9A0EnqGN_0HZCGpcHxj6w</a></p>
+</blockquote>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"></span><br><span class="line">1、给一张 GPU（或一个集群），能跑动什么规模的模型？吞吐和延迟是多少？训练这个模型要多少钱？</span><br><span class="line"></span><br><span class="line">关键认知：&quot;参数量&quot;是一个被简化的描述，它至少需要附带三个补充信息才有工程意义：</span><br><span class="line">1.架构类型：Dense 还是 MoE？激活参数是多少？</span><br><span class="line">2.数据精度：FP32 / FP16 / BF16 / INT8 / INT4？</span><br><span class="line">3.包含哪些参数：是否含 Embedding？是否含 LM Head？</span><br><span class="line"></span><br><span class="line">工程考量：</span><br><span class="line">• 显存（决定能不能跑）</span><br><span class="line">• 算力（决定有多快）</span><br><span class="line">• 上下文长度（决定能处理多长输入）</span><br><span class="line">• 量化策略（决定占多少资源）</span><br><span class="line"></span><br><span class="line">显存占用：</span><br><span class="line">推理显存 = 模型权重 + KV Cache + 激活值 + 框架 Buffer</span><br><span class="line">训练显存 = 模型权重 + 梯度 + 优化器状态 + 激活值 + KV Cache</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+<h3 id="Dense-vs-MoE"><a href="#Dense-vs-MoE" class="headerlink" title="Dense vs MoE"></a>Dense vs MoE</h3><ul>
+<li>模型容量 ≈ 总参数（决定知识储量）</li>
+<li>推理算力 ≈ 激活参数（决定计算量）</li>
+<li>结论：MoE 让你用”小模型的推理成本”换”大模型的知识储量”</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>视角</th>
+<th>Dense 70B</th>
+<th>MoE 671B&#x2F;A37B</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>推理算力</td>
+<td>高（全参数过一遍）</td>
+<td>低（只激活 37B）</td>
+</tr>
+<tr>
+<td>推理显存</td>
+<td>中（140 GB FP16）</td>
+<td>高（1.3 TB FP16，要装全部专家）</td>
+</tr>
+<tr>
+<td>部署门槛</td>
+<td>中（2 张 H100 够用）</td>
+<td>高（需要 8+ H100 集群）</td>
+</tr>
+<tr>
+<td>训练复杂度</td>
+<td>低</td>
+<td>高（路由算法、专家负载均衡）</td>
+</tr>
+</tbody></table>
+<h3 id="Prefill-vs-Decode"><a href="#Prefill-vs-Decode" class="headerlink" title="Prefill vs Decode"></a>Prefill vs Decode</h3><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>计算特性</th>
+<th>主要瓶颈</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Prefill</td>
+<td>一次处理 n 个 token，并行度高</td>
+<td>算力（compute-bound）</td>
+</tr>
+<tr>
+<td>Decode</td>
+<td>一次处理 1 个 token，串行生成</td>
+<td>显存带宽（memory-bound）</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Decode 阶段：每生成 1 个 token，都要把整个模型权重从 HBM 读到 SRAM 一遍。</li>
+<li>投机解码的切入点： GPU 99% 的算力在 decode 时被浪费了。Tokenizer 必须完全一致——同家族模型才行（Llama → Llama，不能 Llama → Qwen）</li>
+<li>投机解码最大的反直觉事实：batch 越大，投机解码的收益越小。投机解码利用的是”闲置算力”，大 batch 已经把算力打满。<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">• 单用户场景（batch=1）：投机解码 = 必开</span><br><span class="line">• 高并发场景（batch &gt; 32）：投机解码意义不大</span><br><span class="line">• 中等并发：根据 SLA 决定</span><br><span class="line"></span><br><span class="line">• Decode 阶段 GPU 99% 算力闲置——这是投机解码的物理基础</span><br><span class="line">• 验证 N 个 token 几乎等于生成 1 个 token 的时间——这是核心洞察</span><br><span class="line">• 数学上无损——rejection sampling 保证输出分布与原模型一致</span><br><span class="line">• EAGLE-3 是当下 SOTA——3-5× 加速，已在主流推理框架可用</span><br><span class="line">• Lookup Decoding 在 RAG / Code 场景免费 2-3×</span><br><span class="line">• 大 batch 下意义不大——这是投机解码最重要的边界条件</span><br></pre></td></tr></table></figure></li>
+</ul>
+<h3 id="推理加速三板斧"><a href="#推理加速三板斧" class="headerlink" title="推理加速三板斧"></a>推理加速三板斧</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">• KV Cache：解决重复计算，4-10× 加速。Prefill 与 Decode 是两个完全不同的阶段</span><br><span class="line">• PagedAttention：解决显存碎片，2-4× 提升并发能力。借鉴 OS 虚拟内存的智慧</span><br><span class="line">• Continuous Batching：解决静态 batch 的悲剧，5-10× 吞吐提升</span><br><span class="line">• 三者协同 = vLLM 的&quot;魔法&quot;，相比朴素推理 50-150× 加速</span><br><span class="line">• 真正的生产部署还要看 TTFT/TPOT/Throughput/GPU 利用率 四大指标</span><br><span class="line">• Chunked Prefill / Prefix Caching / KV Cache 量化 是当下推荐的进阶配置</span><br><span class="line"></span><br><span class="line">Decode 阶段是 memory-bound——GPU 显存带宽是瓶颈</span><br></pre></td></tr></table></figure>
+
+<h3 id="量化"><a href="#量化" class="headerlink" title="量化"></a>量化</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br></pre></td><td class="code"><pre><span class="line">量化解决的就是&quot;模型放得下放不下&quot;——它通过把高精度权重压缩到低精度，直接把显存占用砍掉 50-87.5%，代价是「精度损失」</span><br><span class="line">原理：量化方法的共同底层只有一件事：把浮点数映射到整数。</span><br><span class="line"></span><br><span class="line">• 量化后效果掉了多少？怎么评估？</span><br><span class="line">• INT8 / INT4 / AWQ / GPTQ / FP8，到底用哪个？</span><br><span class="line">• 量化是不是越激进越好？</span><br><span class="line">• 不同硬件支持哪种量化？</span><br><span class="line">• 量化后推理是更快还是更慢？</span><br><span class="line"></span><br><span class="line">LLM 量化的命名约定：</span><br><span class="line">W&#123;x&#125;A&#123;y&#125;  =  Weight 量化到 x bit，Activation 量化到 y bit</span><br><span class="line">激活很难量化好（动态范围大、跨样本变化大），所以保 FP16 / BF16 通常是最稳妥的。主流量化方案都叫 W4A16 / W8A16——只量化权重，激活保持高精度。</span><br><span class="line"></span><br><span class="line">量化的三种&quot;姿势&quot;：</span><br><span class="line">PTQ (Post-Training Quantization)</span><br><span class="line">  ── 训完模型后直接量化，不重训</span><br><span class="line">  ── 主流，因为简单</span><br><span class="line"></span><br><span class="line">QAT (Quantization-Aware Training)</span><br><span class="line">  ── 训练时就模拟量化误差</span><br><span class="line">  ── 精度更高，但要重训</span><br><span class="line"></span><br><span class="line">GPTQ / AWQ</span><br><span class="line">  ── 介于两者之间</span><br><span class="line">  ── 用少量校准数据 + 优化算法</span><br><span class="line">  ── 接近 QAT 精度，PTQ 成本</span><br><span class="line"></span><br><span class="line">决策树</span><br><span class="line">你的硬件是？</span><br><span class="line">  │</span><br><span class="line">  ├─ H100 / H200 / B200</span><br><span class="line">  │    │</span><br><span class="line">  │    ├─ 模型 &lt; 单卡显存（FP8 装得下） → FP8 (推理框架原生支持)</span><br><span class="line">  │    └─ 模型大 → AWQ INT4 + FP8 KV Cache</span><br><span class="line">  │</span><br><span class="line">  ├─ A100 / L40 (Ampere)</span><br><span class="line">  │    │</span><br><span class="line">  │    ├─ 模型不大 → INT8 / W8A16</span><br><span class="line">  │    └─ 模型大 → AWQ INT4</span><br><span class="line">  │</span><br><span class="line">  ├─ 4090 / 5090 (消费级)</span><br><span class="line">  │    └─ AWQ INT4 几乎必选（显存有限）</span><br><span class="line">  │</span><br><span class="line">  └─ 旧硬件（V100 / T4）</span><br><span class="line">       └─ INT8 还行，INT4 收益小</span><br></pre></td></tr></table></figure>
+
+<h3 id="部署checklist"><a href="#部署checklist" class="headerlink" title="部署checklist"></a>部署checklist</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">• 在业务真实数据上跑准确率评测</span><br><span class="line">• 在 hold-out 测试集上跑通用 benchmark（看灾难性退化）</span><br><span class="line">• 实测显存占用和峰值</span><br><span class="line">• 实测吞吐和延迟</span><br><span class="line">• 长时间稳定性测试（24 小时不间断跑）</span><br><span class="line">• 对抗性测试（prompt injection / 长输入等边缘场景）</span><br></pre></td></tr></table></figure>
+<h3 id="Flash-Attention"><a href="#Flash-Attention" class="headerlink" title="Flash Attention"></a>Flash Attention</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">• GPU 算力增长比带宽快，IO 是大模型的主要瓶颈</span><br><span class="line">• Flash Attention 用 Tiling + Online Softmax 把 attention IO 量从 O(n²) 降到 O(n)</span><br><span class="line">• v1 / v2 / v3 演进：v1 开创、v2 优化、v3 适配 H100 + FP8</span><br><span class="line">• 使用方式：HuggingFace 加 attn_implementation、PyTorch 用 SDPA、vLLM 默认启用</span><br><span class="line">• 训练比推理收益更大：训练 70B + 8K 上下文，2× 加速 + 47% 显存节省</span><br><span class="line">• Flash Decoding / Ring Attention：Flash 家族在持续演进</span><br></pre></td></tr></table></figure>
+
+<h3 id="多卡部署：TP-PP-数据并行"><a href="#多卡部署：TP-PP-数据并行" class="headerlink" title="多卡部署：TP &#x2F; PP &#x2F; 数据并行"></a>多卡部署：TP &#x2F; PP &#x2F; 数据并行</h3><ul>
+<li>核心原则：TP 用于”装下”模型，DP 用于”扩大”并发，PP 用于跨机部署。<table>
+<thead>
+<tr>
+<th>并行方式</th>
+<th>切分目标</th>
+<th>适用场景</th>
+<th>通信开销</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tensor Parallel (TP)</td>
+<td>单层算子</td>
+<td>单机多卡</td>
+<td>高（要 NVLink）</td>
+</tr>
+<tr>
+<td>Pipeline Parallel (PP)</td>
+<td>模型层</td>
+<td>多机部署</td>
+<td>中（跨机）</td>
+</tr>
+<tr>
+<td>Data Parallel (DP)</td>
+<td>不同请求</td>
+<td>高并发</td>
+<td>低（独立）</td>
+</tr>
+</tbody></table>
+</li>
+</ul>
+<h3 id="vLLM部署"><a href="#vLLM部署" class="headerlink" title="vLLM部署"></a>vLLM部署</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line">不推荐 vLLM 的场景:</span><br><span class="line">• 需要复杂控制流 / JSON 严格输出 → SGLang</span><br><span class="line">• 追求极致单卡性能 → TensorRT-LLM</span><br><span class="line">• 嵌入式 / 端侧 → llama.cpp / Ollama</span><br><span class="line">• 轻量本地开发 → Ollama</span><br><span class="line">• HF 生态深度绑定 → TGI</span><br><span class="line"></span><br><span class="line">vllm serve Qwen/Qwen3-32B-Instruct \</span><br><span class="line">    # 张量并行：4张GPU均分模型权重，32B单卡放不下，TP=4分片加载</span><br><span class="line">    --tensor-parallel-size 4 \</span><br><span class="line">    # 最大上下文窗口 131072 tokens（128K超长上下文）</span><br><span class="line">    --max-model-len 131072 \</span><br><span class="line">    # 权重量化 FP8 存储，显存减半，精度损失远小于INT4/INT8</span><br><span class="line">    --quantization fp8 \</span><br><span class="line">    # KV缓存也用FP8存储，进一步压缩KV显存占用（长上下文核心优化）</span><br><span class="line">    --kv-cache-dtype fp8 \</span><br><span class="line">    # 投机解码：小模型EAGLE做草稿预生成</span><br><span class="line">    --speculative-model yuhuili/EAGLE-LLaMA3-8B \</span><br><span class="line">    # 每次投机预生成5个token，主模型校验</span><br><span class="line">    --num-speculative-tokens 5 \</span><br><span class="line">    # RoPE YARN缩放，原生上下文32K → 拉伸4倍至128K，避免位置编码漂移</span><br><span class="line">    --rope-scaling &#x27;&#123;&quot;type&quot;:&quot;yarn&quot;,&quot;factor&quot;:4.0&#125;&#x27; \</span><br><span class="line">    # 前缀缓存：相同prompt共享KV缓存，多用户重复提问大幅省显存、加速prefill</span><br><span class="line">    --enable-prefix-caching \</span><br><span class="line">    # 分块预填充：大输入prompt分片计算，防止单请求瞬间爆显存OOM</span><br><span class="line">    --enable-chunked-prefill \</span><br><span class="line">    # GPU显存占用上限92%，预留8%给系统、碎片、投机模型显存</span><br><span class="line">    --gpu-memory-utilization 0.92 \</span><br><span class="line">    # 并发最大排队序列数256，控制并发压力，防止显存击穿</span><br><span class="line">    --max-num-seqs 256 \</span><br><span class="line">    # API服务端口</span><br><span class="line">    --port 8000</span><br></pre></td></tr></table></figure>
+
+<h3 id="分布式推理"><a href="#分布式推理" class="headerlink" title="分布式推理"></a>分布式推理</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line">1. 吞吐：多卡分担同一请求 → 单请求快</span><br><span class="line">2. 并发：多副本独立处理 → 总吞吐高</span><br><span class="line">3. 长上下文：单卡 KV Cache 不够 → 跨卡分担</span><br><span class="line">4. MoE 专家：稀疏激活 → 专家分布</span><br><span class="line">5. 跨机网络：高带宽互联 vs 低带宽 → 不同策略</span><br><span class="line"></span><br><span class="line">五大并行策略速览:</span><br><span class="line">DP - Data Parallel        ──  数据并行   ──  切请求</span><br><span class="line">TP - Tensor Parallel      ──  张量并行   ──  切层内算子</span><br><span class="line">PP - Pipeline Parallel    ──  流水并行   ──  切层</span><br><span class="line">EP - Expert Parallel      ──  专家并行   ──  切 MoE 专家</span><br><span class="line">CP - Context Parallel     ──  上下文并行 ──  切序列</span><br><span class="line"></span><br><span class="line">TP 必须用 NVLink 级别的互联，跨机做 TP 是灾难。生产建议：TP 通常 ≤ 8（单节点内 NVLink），跨机要换 PP。</span><br><span class="line"></span><br><span class="line">单一并行策略往往不够：</span><br><span class="line">小模型 (8B-32B)：    TP 即可</span><br><span class="line">大模型 (70B-405B)：  TP + PP</span><br><span class="line">超大 MoE：          TP + PP + EP</span><br><span class="line">长上下文：          TP + PP + CP</span><br><span class="line">全场景：            TP + PP + EP + CP (4D)</span><br><span class="line"></span><br><span class="line">总卡数 = TP × PP × EP × CP × DP</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+<table>
+<thead>
+<tr>
+<th>互联类型</th>
+<th>带宽</th>
+<th>是否能跑 TP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>NVLink<br>（H100）</td>
+<td>900 GB&#x2F;s</td>
+<td>✅ 完美</td>
+</tr>
+<tr>
+<td>NVLink<br>（A100）</td>
+<td>600 GB&#x2F;s</td>
+<td>✅ 好</td>
+</tr>
+<tr>
+<td>PCIe 5.0</td>
+<td>64 GB&#x2F;s</td>
+<td>△ 勉强</td>
+</tr>
+<tr>
+<td>PCIe 4.0</td>
+<td>32 GB&#x2F;s</td>
+<td>❌ 慢</td>
+</tr>
+<tr>
+<td>InfiniBand 400G</td>
+<td>50 GB&#x2F;s</td>
+<td>❌ 跨机太慢</td>
+</tr>
+<tr>
+<td>以太网 100G</td>
+<td>12.5 GB&#x2F;s</td>
+<td>❌ 完全不能</td>
+</tr>
+</tbody></table>
+<h3 id="Prefill-Decode"><a href="#Prefill-Decode" class="headerlink" title="Prefill&#x2F;Decode"></a>Prefill&#x2F;Decode</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">Prefill 集群（compute-bound）：高算力 GPU、少量 KV 存储</span><br><span class="line">Decode 集群（memory-bound）：大显存 GPU、强带宽</span><br><span class="line"></span><br><span class="line">请求流：</span><br><span class="line">  用户 → Prefill 集群（生成 KV） → 传到 Decode 集群（生成 token）</span><br><span class="line"></span><br><span class="line">• 两类负载用不同硬件优化</span><br><span class="line">• 资源利用率从 60% 提升到 90%+</span><br><span class="line"></span><br><span class="line">未来推理集群可能不是同质化的：</span><br><span class="line">• 高端 GPU 跑 prefill</span><br><span class="line">• 低端 GPU 跑 decode</span><br><span class="line">• CPU 处理 embedding</span><br><span class="line">• NPU / TPU 跑特定任务</span><br></pre></td></tr></table></figure>
+
+<h3 id="GPU-选型"><a href="#GPU-选型" class="headerlink" title="GPU 选型"></a>GPU 选型</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">1. 算力 (TFLOPS)                   </span><br><span class="line">   FP32 / FP16 / BF16 / FP8 / INT8</span><br><span class="line">2. 显存 (GB)                      </span><br><span class="line">   容量 + 带宽 + 类型 (HBM3 / GDDR)</span><br><span class="line">3. 互联 (NVLink / PCIe / IB)   </span><br><span class="line">   带宽决定能否做 TP            </span><br><span class="line">4. 功耗 (W)        </span><br><span class="line">   决定机房和供电要求</span><br><span class="line">5. 价格 + 可获得性   </span><br><span class="line">   单价 + 渠道 + 周期</span><br></pre></td></tr></table></figure>
+<h3 id="GPU-集群监控"><a href="#GPU-集群监控" class="headerlink" title="GPU 集群监控"></a>GPU 集群监控</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Layer 3：业务层指标              </span><br><span class="line">  推理：TTFT、TPOT、QPS、错误率   </span><br><span class="line">  训练：Loss、Grad Norm、Token/s </span><br><span class="line">Layer 2：GPU 层指标            </span><br><span class="line">  利用率、显存、温度、功耗、ECC  </span><br><span class="line">Layer 1：节点层指标   </span><br><span class="line">  CPU、内存、磁盘、网络</span><br></pre></td></tr></table></figure>
+
+      
+    </div>
+
+    
+    
+    
+      <footer class="post-footer">
+        <div class="post-eof"></div>
+      </footer>
+  </article>
+  
+  
+  
+
+      
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
     <link itemprop="mainEntityOfPage" href="https://shispring.github.io/2026/05/21/ML%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%A8%8B/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
@@ -2036,300 +2343,6 @@
   
   
 
-      
-  
-  
-  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
-    <link itemprop="mainEntityOfPage" href="https://shispring.github.io/2026/04/20/AI%E8%B7%AF%E5%BE%84/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="image" content="/images/avatar.jpg">
-      <meta itemprop="name" content="shispring">
-      <meta itemprop="description" content="">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="Hexo">
-    </span>
-      <header class="post-header">
-        <h2 class="post-title" itemprop="name headline">
-          
-            <a href="/2026/04/20/AI%E8%B7%AF%E5%BE%84/" class="post-title-link" itemprop="url">AI路径</a>
-        </h2>
-
-        <div class="post-meta">
-            <span class="post-meta-item">
-              <span class="post-meta-item-icon">
-                <i class="far fa-calendar"></i>
-              </span>
-              <span class="post-meta-item-text">发表于</span>
-              
-
-              <time title="创建时间：2026-04-20 16:21:25 / 修改时间：16:27:38" itemprop="dateCreated datePublished" datetime="2026-04-20T16:21:25+08:00">2026-04-20</time>
-            </span>
-
-          <br>
-            <span class="post-meta-item" title="本文字数">
-              <span class="post-meta-item-icon">
-                <i class="far fa-file-word"></i>
-              </span>
-                <span class="post-meta-item-text">本文字数：</span>
-              <span>996</span>
-            </span>
-            <span class="post-meta-item" title="阅读时长">
-              <span class="post-meta-item-icon">
-                <i class="far fa-clock"></i>
-              </span>
-                <span class="post-meta-item-text">阅读时长 &asymp;</span>
-              <span>1 分钟</span>
-            </span>
-
-        </div>
-      </header>
-
-    
-    
-    
-    <div class="post-body" itemprop="articleBody">
-
-      
-          <p>一、算法框架（你用什么“工具”做AI）</p>
-<p>可以类比为：<br>👉 TensorFlow &#x2F; PyTorch &#x3D; 编程语言 + 工具箱<br>👉 Sklearn &#x2F; XGBoost &#x3D; 现成算法库（更偏传统机器学习）</p>
-<h2 id="1️⃣-主流框架对比"><a href="#1️⃣-主流框架对比" class="headerlink" title="1️⃣ 主流框架对比"></a>1️⃣ 主流框架对比</h2><table>
-<thead>
-<tr>
-<th>框架</th>
-<th>通俗理解</th>
-<th>适合做什么</th>
-<th>典型场景</th>
-<th>难度</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>TensorFlow2</td>
-<td>工业级AI平台</td>
-<td>深度学习训练&#x2F;部署</td>
-<td>推荐系统、图像识别</td>
-<td>⭐⭐⭐</td>
-</tr>
-<tr>
-<td>PyTorch</td>
-<td>更灵活的研究工具</td>
-<td>深度学习&#x2F;大模型</td>
-<td>NLP、CV、LLM</td>
-<td>⭐⭐（最推荐入门）</td>
-</tr>
-<tr>
-<td>Sklearn</td>
-<td>“傻瓜式”机器学习库</td>
-<td>传统算法</td>
-<td>分类&#x2F;回归</td>
-<td>⭐（新手友好）</td>
-</tr>
-<tr>
-<td>XGBoost</td>
-<td>强力“刷榜神器”</td>
-<td>表格数据建模</td>
-<td>风控、预测</td>
-<td>⭐⭐</td>
-</tr>
-<tr>
-<td>FastText</td>
-<td>文本快速处理工具</td>
-<td>文本分类</td>
-<td>评论分类</td>
-<td>⭐</td>
-</tr>
-<tr>
-<td>Caffe</td>
-<td>老牌视觉框架</td>
-<td>图像识别</td>
-<td>已逐渐淘汰</td>
-<td>⭐⭐⭐</td>
-</tr>
-<tr>
-<td>MXNet</td>
-<td>亚马逊用的框架</td>
-<td>深度学习</td>
-<td>较少使用</td>
-<td>⭐⭐⭐</td>
-</tr>
-<tr>
-<td>ONNX</td>
-<td>模型格式转换工具</td>
-<td>模型部署</td>
-<td>跨平台推理</td>
-<td>⭐⭐</td>
-</tr>
-<tr>
-<td>TensorRT</td>
-<td>推理加速器</td>
-<td>GPU部署优化</td>
-<td>高性能推理</td>
-<td>⭐⭐⭐⭐</td>
-</tr>
-<tr>
-<td>HuggingFace Transformers</td>
-<td>大模型工具库</td>
-<td>NLP&#x2F;LLM</td>
-<td>ChatGPT类应用</td>
-<td>⭐⭐</td>
-</tr>
-<tr>
-<td>Bert</td>
-<td>NLP预训练模型</td>
-<td>文本理解</td>
-<td>搜索&#x2F;问答</td>
-<td>⭐⭐</td>
-</tr>
-<tr>
-<td>Darknet</td>
-<td>YOLO框架</td>
-<td>目标检测</td>
-<td>安防&#x2F;监控</td>
-<td>⭐⭐</td>
-</tr>
-<tr>
-<td>CenterNet</td>
-<td>检测模型</td>
-<td>图像识别</td>
-<td>自动驾驶</td>
-<td>⭐⭐⭐</td>
-</tr>
-</tbody></table>
-<h3 id="建议路径"><a href="#建议路径" class="headerlink" title="建议路径"></a>建议路径</h3><table>
-<thead>
-<tr>
-<th>目标</th>
-<th>推荐框架</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>入门AI</td>
-<td>Sklearn</td>
-</tr>
-<tr>
-<td>深度学习</td>
-<td>PyTorch（首选）</td>
-</tr>
-<tr>
-<td>做NLP&#x2F;大模型</td>
-<td>HuggingFace + PyTorch</td>
-</tr>
-<tr>
-<td>工业部署</td>
-<td>TensorFlow &#x2F; TensorRT</td>
-</tr>
-</tbody></table>
-<h3 id="决策脑图"><a href="#决策脑图" class="headerlink" title="决策脑图"></a>决策脑图</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">我有什么数据？</span><br><span class="line">   ↓</span><br><span class="line">我要解决什么问题？</span><br><span class="line">   ↓</span><br><span class="line">选算法分类</span><br><span class="line">   ↓</span><br><span class="line">选框架</span><br><span class="line">   ↓</span><br><span class="line">训练模型</span><br></pre></td></tr></table></figure>
-<hr>
-<p>二、算法分类（你要解决什么问题）</p>
-<p>可以理解为：</p>
-<p>👉 要让AI干什么活</p>
-<p>⸻</p>
-<h2 id="2️⃣-分类场景总览"><a href="#2️⃣-分类场景总览" class="headerlink" title="2️⃣ 分类场景总览"></a>2️⃣ 分类场景总览</h2><table>
-<thead>
-<tr>
-<th>分类</th>
-<th>通俗解释</th>
-<th>例子</th>
-<th>应用场景</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>二分类</td>
-<td>判断“是不是”</td>
-<td>垃圾邮件</td>
-<td>风控&#x2F;审核</td>
-</tr>
-<tr>
-<td>多分类</td>
-<td>多选一</td>
-<td>猫&#x2F;狗&#x2F;鸟识别</td>
-<td>图像分类</td>
-</tr>
-<tr>
-<td>文本分类</td>
-<td>给文字贴标签</td>
-<td>评论好坏</td>
-<td>舆情分析</td>
-</tr>
-<tr>
-<td>聚类</td>
-<td>自动分组</td>
-<td>用户分群</td>
-<td>用户画像</td>
-</tr>
-<tr>
-<td>回归</td>
-<td>预测数值</td>
-<td>房价预测</td>
-<td>金融预测</td>
-</tr>
-<tr>
-<td>图像检测</td>
-<td>找出目标位置</td>
-<td>人脸框</td>
-<td>安防</td>
-</tr>
-<tr>
-<td>图像分类</td>
-<td>判断图片是什么</td>
-<td>猫&#x2F;狗</td>
-<td>相册识别</td>
-</tr>
-<tr>
-<td>NLP（自然语言）</td>
-<td>理解文字</td>
-<td>问答&#x2F;翻译</td>
-<td>ChatGPT</td>
-</tr>
-<tr>
-<td>推荐</td>
-<td>猜你喜欢</td>
-<td>抖音推荐</td>
-<td>电商&#x2F;内容</td>
-</tr>
-<tr>
-<td>词嵌入</td>
-<td>把词变向量</td>
-<td>相似词</td>
-<td>搜索</td>
-</tr>
-<tr>
-<td>排序</td>
-<td>谁排前面</td>
-<td>搜索结果</td>
-<td>搜索引擎</td>
-</tr>
-<tr>
-<td>语义分割</td>
-<td>每个像素分类</td>
-<td>自动驾驶</td>
-<td>医疗影像</td>
-</tr>
-<tr>
-<td>实例分割</td>
-<td>分割具体对象</td>
-<td>人&#x2F;车分开</td>
-<td>高级视觉</td>
-</tr>
-</tbody></table>
-
-      
-    </div>
-
-    
-    
-    
-      <footer class="post-footer">
-        <div class="post-eof"></div>
-      </footer>
-  </article>
-  
-  
-  
-
 
   
   <nav class="pagination">
@@ -2401,7 +2414,7 @@
       <div class="site-state-item site-state-posts">
           <a href="/archives/">
         
-          <span class="site-state-item-count">225</span>
+          <span class="site-state-item-count">226</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>

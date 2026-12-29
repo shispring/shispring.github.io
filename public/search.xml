@@ -24691,4 +24691,751 @@ cat /proc/vmstat | egrep &#39;pgfault|pgmajfault|pgscan|pgsteal|nr_dirty|nr_writ
 <p>最推荐的工作流是：<strong>SVG 作为源文件 → 直接导出 PDF；需要位图时再按目标尺寸导出 PNG。</strong></p>
 ]]></content>
   </entry>
+  <entry>
+    <title>推理加速与显存优化</title>
+    <url>/2026/12/20/%E6%8E%A8%E7%90%86%E5%8A%A0%E9%80%9F%E4%B8%8E%E6%98%BE%E5%AD%98%E4%BC%98%E5%8C%96/</url>
+    <content><![CDATA[<h2 id="一、先建立优化框架"><a href="#一、先建立优化框架" class="headerlink" title="一、先建立优化框架"></a>一、先建立优化框架</h2><p>大模型推理优化不能只盯着 GPU 利用率或单次延迟。通常需要同时关注：</p>
+<ul>
+<li><strong>首 Token 延迟（TTFT）</strong>：用户提交请求到返回第一个 Token 的时间。</li>
+<li><strong>单 Token 生成延迟（TPOT）</strong>：生成阶段每个 Token 的平均延迟。</li>
+<li><strong>端到端延迟</strong>：从请求进入到完整响应结束的时间。</li>
+<li><strong>吞吐量</strong>：单位时间生成的 Token 数，常用 tokens&#x2F;s 表示。</li>
+<li><strong>请求吞吐</strong>：单位时间完成的请求数。</li>
+<li><strong>并发数</strong>：同时处理的请求数量。</li>
+<li><strong>GPU 利用率</strong>：计算单元的忙碌程度。</li>
+<li><strong>显存占用</strong>：模型权重、KV Cache、激活值、临时 Workspace 和框架缓存的总占用。</li>
+<li><strong>显存带宽利用率</strong>：数据搬运是否成为瓶颈。</li>
+<li><strong>队列等待时间</strong>：请求在调度队列中的等待时间。</li>
+<li><strong>错误率和 OOM 率</strong>：优化后是否牺牲了稳定性。</li>
+</ul>
+<p>优化目标需要先明确：</p>
+<table>
+<thead>
+<tr>
+<th>目标</th>
+<th>重点关注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>降低 TTFT</td>
+<td>Prefill 并行度、输入长度、批处理、调度等待、权重加载</td>
+</tr>
+<tr>
+<td>降低 TPOT</td>
+<td>Decode 计算效率、KV Cache、显存带宽、批处理、并行策略</td>
+</tr>
+<tr>
+<td>提升吞吐</td>
+<td>Continuous Batching、PagedAttention、量化、并行和请求调度</td>
+</tr>
+<tr>
+<td>降低显存</td>
+<td>量化、KV Cache 管理、降低并发或上下文、卸载、分片</td>
+</tr>
+<tr>
+<td>提高并发</td>
+<td>动态批处理、Paged KV Cache、限流、配额和多实例</td>
+</tr>
+<tr>
+<td>提高稳定性</td>
+<td>OOM 保护、超时、队列控制、回滚、监控和容量规划</td>
+</tr>
+</tbody></table>
+<p>核心原则是：<strong>先定位瓶颈，再选择优化手段；每次只改变少量变量，并用相同流量模型重新验证。</strong></p>
+<hr>
+<h2 id="二、推理过程中的主要瓶颈"><a href="#二、推理过程中的主要瓶颈" class="headerlink" title="二、推理过程中的主要瓶颈"></a>二、推理过程中的主要瓶颈</h2><h3 id="1-Prefill-阶段"><a href="#1-Prefill-阶段" class="headerlink" title="1. Prefill 阶段"></a>1. Prefill 阶段</h3><p>Prefill 负责处理输入 Prompt，特点是：</p>
+<ul>
+<li>输入 Token 一次性进入模型。</li>
+<li>计算量通常较大。</li>
+<li>更容易受到矩阵计算能力影响。</li>
+<li>长 Prompt 会显著增加 TTFT。</li>
+<li>多请求同时 Prefill 可能造成瞬时显存和计算压力。</li>
+</ul>
+<p>常见优化方向：</p>
+<ul>
+<li>输入截断和上下文压缩</li>
+<li>Prompt 缓存</li>
+<li>Chunked Prefill</li>
+<li>Prefill 与 Decode 解耦</li>
+<li>高效 Attention Kernel</li>
+<li>Tensor Parallel</li>
+<li>动态批处理</li>
+</ul>
+<h3 id="2-Decode-阶段"><a href="#2-Decode-阶段" class="headerlink" title="2. Decode 阶段"></a>2. Decode 阶段</h3><p>Decode 每次通常生成一个或少量 Token，特点是：</p>
+<ul>
+<li>强依赖 KV Cache。</li>
+<li>更容易受显存带宽和内存访问影响。</li>
+<li>单步计算量相对较小，但需要反复执行。</li>
+<li>并发请求越多，KV Cache 访问压力越大。</li>
+</ul>
+<p>常见优化方向：</p>
+<ul>
+<li>Continuous Batching</li>
+<li>PagedAttention</li>
+<li>KV Cache 量化</li>
+<li>GQA&#x2F;MQA</li>
+<li>FlashAttention 或其他高效 Attention 实现</li>
+<li>Decode 批次调度</li>
+<li>减少无效请求和过长输出</li>
+</ul>
+<h3 id="3-显存瓶颈"><a href="#3-显存瓶颈" class="headerlink" title="3. 显存瓶颈"></a>3. 显存瓶颈</h3><p>显存通常由以下部分组成：</p>
+<figure class="highlight text"><table><tr><td class="code"><pre><span class="line">显存占用</span><br><span class="line">= 模型权重</span><br><span class="line">+ KV Cache</span><br><span class="line">+ 激活值</span><br><span class="line">+ 临时计算 Workspace</span><br><span class="line">+ CUDA Graph / Kernel 缓存</span><br><span class="line">+ 框架内存池和碎片</span><br><span class="line">+ 通信 Buffer</span><br></pre></td></tr></table></figure>
+
+<p>推理服务中最容易随着并发和上下文增长的是 KV Cache。</p>
+<hr>
+<h2 id="三、模型权重优化"><a href="#三、模型权重优化" class="headerlink" title="三、模型权重优化"></a>三、模型权重优化</h2><h3 id="1-选择更小或更适合的模型"><a href="#1-选择更小或更适合的模型" class="headerlink" title="1. 选择更小或更适合的模型"></a>1. 选择更小或更适合的模型</h3><p>这是最直接的优化方式。需要综合考虑：</p>
+<ul>
+<li>参数量</li>
+<li>任务质量</li>
+<li>上下文长度</li>
+<li>语言覆盖范围</li>
+<li>结构是否适合当前推理框架</li>
+<li>量化后的精度损失</li>
+<li>目标硬件支持情况</li>
+</ul>
+<p>可以考虑：</p>
+<ul>
+<li>选择小参数模型</li>
+<li>使用蒸馏模型</li>
+<li>使用领域专用模型</li>
+<li>使用 MoE 模型降低单次激活参数量</li>
+<li>对不同请求进行模型路由</li>
+</ul>
+<h3 id="2-权重量化"><a href="#2-权重量化" class="headerlink" title="2. 权重量化"></a>2. 权重量化</h3><p>量化通过降低权重数值精度减少显存和内存带宽压力。</p>
+<p>常见类型：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>特点</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FP16&#x2F;BF16</td>
+<td>精度和性能较稳定</td>
+<td>常规 GPU 推理</td>
+</tr>
+<tr>
+<td>INT8</td>
+<td>精度损失较小，硬件支持较好</td>
+<td>对稳定性有要求的服务</td>
+</tr>
+<tr>
+<td>INT4</td>
+<td>显存节省明显</td>
+<td>显存受限、可接受一定精度损失</td>
+</tr>
+<tr>
+<td>FP8</td>
+<td>新型 GPU 支持较好</td>
+<td>高性能推理和低精度计算</td>
+</tr>
+<tr>
+<td>GPTQ</td>
+<td>常见的离线权重量化</td>
+<td>低显存部署</td>
+</tr>
+<tr>
+<td>AWQ</td>
+<td>关注激活感知的权重保护</td>
+<td>LLM 推理部署</td>
+</tr>
+<tr>
+<td>SmoothQuant</td>
+<td>缓解激活异常值问题</td>
+<td>W8A8 等场景</td>
+</tr>
+<tr>
+<td>bitsandbytes</td>
+<td>使用方便</td>
+<td>快速验证和中小规模部署</td>
+</tr>
+</tbody></table>
+<p>量化并不等于一定更快。需要确认：</p>
+<ul>
+<li>GPU 是否有对应 Tensor Core 支持。</li>
+<li>推理框架是否有高效 Kernel。</li>
+<li>权重是否需要在线反量化。</li>
+<li>量化格式是否与 Tensor Parallel 兼容。</li>
+<li>精度是否满足业务要求。</li>
+<li>是否影响首 Token 延迟和长上下文表现。</li>
+</ul>
+<h3 id="3-权重分片和分布式加载"><a href="#3-权重分片和分布式加载" class="headerlink" title="3. 权重分片和分布式加载"></a>3. 权重分片和分布式加载</h3><p>当单卡无法容纳完整模型时，可以采用：</p>
+<ul>
+<li>Tensor Parallel</li>
+<li>Pipeline Parallel</li>
+<li>Expert Parallel</li>
+<li>权重分片加载</li>
+<li>多 GPU 共享一个模型实例</li>
+</ul>
+<p>需要关注：</p>
+<ul>
+<li>GPU 间通信带宽</li>
+<li>NCCL 通信开销</li>
+<li>分片粒度</li>
+<li>节点内和跨节点通信差异</li>
+<li>故障恢复和副本管理</li>
+</ul>
+<hr>
+<h2 id="四、KV-Cache-优化"><a href="#四、KV-Cache-优化" class="headerlink" title="四、KV Cache 优化"></a>四、KV Cache 优化</h2><h3 id="1-KV-Cache-是什么"><a href="#1-KV-Cache-是什么" class="headerlink" title="1. KV Cache 是什么"></a>1. KV Cache 是什么</h3><p>Transformer 在生成过程中会缓存历史 Token 的 Key 和 Value，避免每一步重复计算历史上下文。</p>
+<p>KV Cache 能降低重复计算，但会随着以下因素增长：</p>
+<ul>
+<li>Batch Size</li>
+<li>并发请求数</li>
+<li>上下文长度</li>
+<li>生成长度</li>
+<li>层数</li>
+<li>KV Head 数量</li>
+<li>每个 Head 的维度</li>
+<li>KV Cache 数据类型</li>
+</ul>
+<p>粗略估算：</p>
+<figure class="highlight text"><table><tr><td class="code"><pre><span class="line">KV Cache 显存</span><br><span class="line">≈ 层数 × Token 数 × KV Head 数 × Head Dimension × 2 × 数据类型字节数</span><br></pre></td></tr></table></figure>
+
+<p>其中 <code>2</code> 表示 Key 和 Value 两部分。不同模型和实现可能存在布局差异，实际值应以框架统计为准。</p>
+<h3 id="2-PagedAttention"><a href="#2-PagedAttention" class="headerlink" title="2. PagedAttention"></a>2. PagedAttention</h3><p>PagedAttention 将 KV Cache 按页或块管理，避免为每个请求预留连续的大块显存。</p>
+<p>优点：</p>
+<ul>
+<li>降低显存碎片。</li>
+<li>提高 KV Cache 利用率。</li>
+<li>支持请求动态进入和退出。</li>
+<li>更适合 Continuous Batching。</li>
+<li>可以更灵活地回收已完成请求的缓存。</li>
+</ul>
+<p>适合：高并发、请求长度差异较大、上下文较长的在线服务。</p>
+<h3 id="3-KV-Cache-量化"><a href="#3-KV-Cache-量化" class="headerlink" title="3. KV Cache 量化"></a>3. KV Cache 量化</h3><p>可以将 KV Cache 从 FP16&#x2F;BF16 降低到 INT8、FP8 或其他低精度格式。</p>
+<p>收益：</p>
+<ul>
+<li>降低单请求显存占用。</li>
+<li>提高可承载并发。</li>
+<li>允许更长上下文。</li>
+</ul>
+<p>风险：</p>
+<ul>
+<li>可能带来生成质量损失。</li>
+<li>需要硬件和框架支持。</li>
+<li>量化和反量化会产生额外开销。</li>
+<li>不同层或不同 Token 的敏感性可能不同。</li>
+</ul>
+<h3 id="4-GQA-和-MQA"><a href="#4-GQA-和-MQA" class="headerlink" title="4. GQA 和 MQA"></a>4. GQA 和 MQA</h3><ul>
+<li><strong>MHA</strong>：每个 Query Head 对应独立的 KV Head。</li>
+<li><strong>MQA</strong>：多个 Query Head 共享一组 KV Head。</li>
+<li><strong>GQA</strong>：多个 Query Head 分组共享 KV Head。</li>
+</ul>
+<p>GQA&#x2F;MQA 可以减少 KV Head 数量，从模型结构上降低 KV Cache 大小和 Attention 访存压力。使用前需要确认模型本身是否采用该结构，部署时不能简单修改而不重新训<br>练或校准。</p>
+<h3 id="5-Prefix-Cache"><a href="#5-Prefix-Cache" class="headerlink" title="5. Prefix Cache"></a>5. Prefix Cache</h3><p>对于多个请求共享相同系统 Prompt、模板或长前缀的场景，可以复用前缀的 KV Cache。</p>
+<p>适合：</p>
+<ul>
+<li>固定 System Prompt</li>
+<li>RAG 公共上下文</li>
+<li>多轮对话共享历史前缀</li>
+<li>代码补全和固定模板</li>
+</ul>
+<p>需要考虑：</p>
+<ul>
+<li>前缀匹配规则</li>
+<li>缓存淘汰策略</li>
+<li>租户隔离</li>
+<li>缓存污染</li>
+<li>隐私和权限</li>
+</ul>
+<hr>
+<h2 id="五、动态批处理与请求调度"><a href="#五、动态批处理与请求调度" class="headerlink" title="五、动态批处理与请求调度"></a>五、动态批处理与请求调度</h2><h3 id="1-Static-Batching"><a href="#1-Static-Batching" class="headerlink" title="1. Static Batching"></a>1. Static Batching</h3><p>等待一批请求凑齐后一起计算。</p>
+<p>优点：实现简单，GPU 利用率可能较高。</p>
+<p>缺点：请求等待时间不可控，不适合请求到达随机的在线服务。</p>
+<h3 id="2-Continuous-Batching"><a href="#2-Continuous-Batching" class="headerlink" title="2. Continuous Batching"></a>2. Continuous Batching</h3><p>每个 Decode 步骤动态调整批次，将新请求加入，把已完成请求移除。</p>
+<p>优点：</p>
+<ul>
+<li>提高 GPU 利用率。</li>
+<li>降低短请求等待时间。</li>
+<li>适合长度差异较大的请求。</li>
+<li>提高在线吞吐。</li>
+</ul>
+<p>需要关注：</p>
+<ul>
+<li>调度公平性</li>
+<li>长请求对短请求的影响</li>
+<li>最大批次和最大 Token 数</li>
+<li>Prefill 与 Decode 的资源竞争</li>
+<li>队列超时和取消请求</li>
+</ul>
+<h3 id="3-Chunked-Prefill"><a href="#3-Chunked-Prefill" class="headerlink" title="3. Chunked Prefill"></a>3. Chunked Prefill</h3><p>将长 Prompt 的 Prefill 拆成多个块，避免单个长请求长时间占满 GPU，给 Decode 请求留出调度机会。</p>
+<p>适合：长上下文和在线混合负载。</p>
+<p>需要权衡：</p>
+<ul>
+<li>单个请求 TTFT 可能增加。</li>
+<li>整体 P99 和服务公平性可能改善。</li>
+<li>调度器实现复杂度增加。</li>
+</ul>
+<h3 id="4-Prefill-Decode-分离"><a href="#4-Prefill-Decode-分离" class="headerlink" title="4. Prefill&#x2F;Decode 分离"></a>4. Prefill&#x2F;Decode 分离</h3><p>将 Prefill 和 Decode 部署到不同 GPU 池或不同实例。</p>
+<p>优点：</p>
+<ul>
+<li>分别优化计算型和访存型负载。</li>
+<li>减少两类请求相互干扰。</li>
+<li>可以独立扩缩容。</li>
+</ul>
+<p>代价：</p>
+<ul>
+<li>需要传输 KV Cache 或中间状态。</li>
+<li>网络和序列化成本增加。</li>
+<li>调度和故障处理更复杂。</li>
+<li>需要更完善的资源编排。</li>
+</ul>
+<h3 id="5-调度策略"><a href="#5-调度策略" class="headerlink" title="5. 调度策略"></a>5. 调度策略</h3><p>常见策略包括：</p>
+<ul>
+<li>FIFO</li>
+<li>优先级队列</li>
+<li>基于 Token 数的配额</li>
+<li>基于租户的公平调度</li>
+<li>短请求优先</li>
+<li>长请求限流</li>
+<li>Deadline-aware 调度</li>
+<li>按模型、量化类型或 GPU 类型分组</li>
+</ul>
+<p>不要只追求吞吐量，还要观察 P95&#x2F;P99 延迟和不同租户的公平性。</p>
+<hr>
+<h2 id="六、Attention-和算子优化"><a href="#六、Attention-和算子优化" class="headerlink" title="六、Attention 和算子优化"></a>六、Attention 和算子优化</h2><h3 id="1-FlashAttention"><a href="#1-FlashAttention" class="headerlink" title="1. FlashAttention"></a>1. FlashAttention</h3><p>FlashAttention 通过优化显存访问和分块计算，减少 Attention 中间结果的读写，降低显存占用并提高速度。</p>
+<p>适合：长序列和 Attention 成为瓶颈的场景。</p>
+<p>需要确认：</p>
+<ul>
+<li>GPU 架构支持情况</li>
+<li>Head Dimension</li>
+<li>Causal 或非 Causal 模式</li>
+<li>数据类型</li>
+<li>推理框架是否已集成高效实现</li>
+</ul>
+<h3 id="2-算子融合"><a href="#2-算子融合" class="headerlink" title="2. 算子融合"></a>2. 算子融合</h3><p>将多个小算子融合为一个 Kernel，减少：</p>
+<ul>
+<li>Kernel Launch 次数</li>
+<li>全局显存读写</li>
+<li>中间 Tensor</li>
+<li>同步开销</li>
+</ul>
+<p>常见方向：</p>
+<ul>
+<li>Bias + Activation</li>
+<li>RMSNorm</li>
+<li>RoPE</li>
+<li>QKV Projection</li>
+<li>Attention 相关算子</li>
+<li>量化和反量化</li>
+</ul>
+<h3 id="3-CUDA-Graph"><a href="#3-CUDA-Graph" class="headerlink" title="3. CUDA Graph"></a>3. CUDA Graph</h3><p>CUDA Graph 可以将稳定的 GPU 操作序列捕获后重复执行，减少 CPU 调度和 Kernel Launch 开销。</p>
+<p>适合：</p>
+<ul>
+<li>请求形状相对稳定</li>
+<li>Decode 阶段重复执行</li>
+<li>CPU 调度开销明显</li>
+</ul>
+<p>限制：</p>
+<ul>
+<li>动态 Shape 支持复杂。</li>
+<li>内存地址和执行图需要满足约束。</li>
+<li>批次变化可能需要准备多个 Graph。</li>
+<li>调试和异常处理更复杂。</li>
+</ul>
+<h3 id="4-Kernel-选择与自定义-Kernel"><a href="#4-Kernel-选择与自定义-Kernel" class="headerlink" title="4. Kernel 选择与自定义 Kernel"></a>4. Kernel 选择与自定义 Kernel</h3><p>可选方向：</p>
+<ul>
+<li>使用框架内置优化 Kernel。</li>
+<li>使用 Triton 编写特定算子。</li>
+<li>使用 CUDA C++ 实现热点 Kernel。</li>
+<li>针对 GPU 架构选择不同实现。</li>
+</ul>
+<p>自定义 Kernel 前要确认：</p>
+<ul>
+<li>是否真的存在热点。</li>
+<li>是否已经被现有框架优化。</li>
+<li>Kernel Launch 和访存是否高效。</li>
+<li>是否影响不同输入形状。</li>
+<li>是否增加维护和兼容成本。</li>
+</ul>
+<hr>
+<h2 id="七、推理框架和服务层优化"><a href="#七、推理框架和服务层优化" class="headerlink" title="七、推理框架和服务层优化"></a>七、推理框架和服务层优化</h2><h3 id="1-vLLM"><a href="#1-vLLM" class="headerlink" title="1. vLLM"></a>1. vLLM</h3><p>常见优化能力包括：</p>
+<ul>
+<li>PagedAttention</li>
+<li>Continuous Batching</li>
+<li>Prefix Caching</li>
+<li>Tensor Parallel</li>
+<li>OpenAI 兼容接口</li>
+<li>量化模型支持</li>
+</ul>
+<p>适合快速构建高并发 LLM 在线推理服务。</p>
+<h3 id="2-SGLang"><a href="#2-SGLang" class="headerlink" title="2. SGLang"></a>2. SGLang</h3><p>常见优势方向：</p>
+<ul>
+<li>结构化生成</li>
+<li>Radix Cache</li>
+<li>Prefix 复用</li>
+<li>高效调度</li>
+<li>复杂 Agent 或多轮工作流</li>
+</ul>
+<h3 id="3-TensorRT-LLM"><a href="#3-TensorRT-LLM" class="headerlink" title="3. TensorRT-LLM"></a>3. TensorRT-LLM</h3><p>常见优势方向：</p>
+<ul>
+<li>NVIDIA GPU 上的高性能 Kernel</li>
+<li>量化</li>
+<li>Tensor Parallel</li>
+<li>In-flight Batching</li>
+<li>CUDA Graph 等优化</li>
+</ul>
+<p>代价通常是构建和适配成本更高，对模型结构和硬件环境要求更严格。</p>
+<h3 id="4-ONNX-Runtime、OpenVINO、TVM-等"><a href="#4-ONNX-Runtime、OpenVINO、TVM-等" class="headerlink" title="4. ONNX Runtime、OpenVINO、TVM 等"></a>4. ONNX Runtime、OpenVINO、TVM 等</h3><p>适合非纯 LLM 或需要跨硬件部署的模型。重点关注：</p>
+<ul>
+<li>图优化</li>
+<li>算子覆盖</li>
+<li>Runtime 后端</li>
+<li>硬件兼容性</li>
+<li>模型转换稳定性</li>
+<li>动态 Shape 支持</li>
+</ul>
+<h3 id="5-服务端优化"><a href="#5-服务端优化" class="headerlink" title="5. 服务端优化"></a>5. 服务端优化</h3><ul>
+<li>HTTP&#x2F;JSON 改为更高效的内部协议。</li>
+<li>使用流式输出降低用户感知延迟。</li>
+<li>减少不必要的数据拷贝。</li>
+<li>复用 Tokenizer 和模型实例。</li>
+<li>使用异步 I&#x2F;O。</li>
+<li>将日志采样，避免高并发下日志拖慢服务。</li>
+<li>为请求设置最大输入、最大输出和最大总 Token 限制。</li>
+<li>对超长请求单独排队或路由到专用实例。</li>
+<li>通过模型网关进行路由、限流、重试、熔断和负载均衡。</li>
+</ul>
+<hr>
+<h2 id="八、显存优化的系统方法"><a href="#八、显存优化的系统方法" class="headerlink" title="八、显存优化的系统方法"></a>八、显存优化的系统方法</h2><h3 id="1-降低模型权重占用"><a href="#1-降低模型权重占用" class="headerlink" title="1. 降低模型权重占用"></a>1. 降低模型权重占用</h3><ul>
+<li>FP16&#x2F;BF16 替代 FP32。</li>
+<li>使用 INT8、INT4、FP8 等量化。</li>
+<li>使用更小模型或蒸馏模型。</li>
+<li>权重分片。</li>
+<li>只加载必要模块。</li>
+<li>采用 CPU Offload 或分层加载。</li>
+</ul>
+<h3 id="2-降低-KV-Cache-占用"><a href="#2-降低-KV-Cache-占用" class="headerlink" title="2. 降低 KV Cache 占用"></a>2. 降低 KV Cache 占用</h3><ul>
+<li>限制最大上下文长度。</li>
+<li>限制最大输出 Token 数。</li>
+<li>限制并发数。</li>
+<li>使用 PagedAttention。</li>
+<li>使用 KV Cache 量化。</li>
+<li>使用 Prefix Cache。</li>
+<li>采用 GQA&#x2F;MQA 模型。</li>
+<li>对长请求设置独立资源池。</li>
+</ul>
+<h3 id="3-降低激活和临时内存"><a href="#3-降低激活和临时内存" class="headerlink" title="3. 降低激活和临时内存"></a>3. 降低激活和临时内存</h3><ul>
+<li>推理使用 <code>inference_mode</code> 或等效无梯度模式。</li>
+<li>避免不必要的 Tensor copy。</li>
+<li>使用合适的数据类型。</li>
+<li>复用临时 Buffer。</li>
+<li>选择合理的 Workspace 大小。</li>
+<li>避免不必要的中间 Tensor。</li>
+<li>使用算子融合。</li>
+</ul>
+<h3 id="4-处理显存碎片"><a href="#4-处理显存碎片" class="headerlink" title="4. 处理显存碎片"></a>4. 处理显存碎片</h3><ul>
+<li>使用框架提供的内存池。</li>
+<li>统一或限制动态 Shape。</li>
+<li>避免频繁创建和释放大 Tensor。</li>
+<li>使用分页式 KV Cache。</li>
+<li>让请求按照长度分桶。</li>
+<li>监控 reserved memory 和 allocated memory 的差异。</li>
+<li>区分真实 OOM 和内存碎片导致的 OOM。</li>
+</ul>
+<h3 id="5-CPU-Offload-和分层存储"><a href="#5-CPU-Offload-和分层存储" class="headerlink" title="5. CPU Offload 和分层存储"></a>5. CPU Offload 和分层存储</h3><p>可以将部分权重、KV Cache 或中间状态放到 CPU 内存，必要时再搬回 GPU。</p>
+<p>适合：显存不足但 CPU-GPU 互联带宽可接受的场景。</p>
+<p>风险：</p>
+<ul>
+<li>PCIe 传输可能显著增加延迟。</li>
+<li>频繁迁移会降低吞吐。</li>
+<li>内存占用转移到 CPU，并不会消失。</li>
+<li>需要严格控制迁移粒度和预取策略。</li>
+</ul>
+<h3 id="6-多实例与显存隔离"><a href="#6-多实例与显存隔离" class="headerlink" title="6. 多实例与显存隔离"></a>6. 多实例与显存隔离</h3><p>当单个实例无法稳定承载全部流量时，可以：</p>
+<ul>
+<li>降低单实例并发。</li>
+<li>部署多个模型副本。</li>
+<li>使用 MIG 进行 GPU 分区。</li>
+<li>按模型或租户隔离实例。</li>
+<li>将不同优先级请求路由到不同资源池。</li>
+</ul>
+<p>多实例能改善隔离性，但可能增加模型权重重复加载和整体显存占用。</p>
+<hr>
+<h2 id="九、并行和分布式推理优化"><a href="#九、并行和分布式推理优化" class="headerlink" title="九、并行和分布式推理优化"></a>九、并行和分布式推理优化</h2><h3 id="1-Tensor-Parallel"><a href="#1-Tensor-Parallel" class="headerlink" title="1. Tensor Parallel"></a>1. Tensor Parallel</h3><p>将单层矩阵计算切分到多个 GPU。</p>
+<p>适合：单卡无法容纳模型，或单卡计算能力不足的场景。</p>
+<p>关注：</p>
+<ul>
+<li>GPU 间通信量</li>
+<li>NVLink 或 PCIe 拓扑</li>
+<li>NCCL 性能</li>
+<li>并行度与模型结构的整除关系</li>
+<li>跨节点通信延迟</li>
+</ul>
+<h3 id="2-Pipeline-Parallel"><a href="#2-Pipeline-Parallel" class="headerlink" title="2. Pipeline Parallel"></a>2. Pipeline Parallel</h3><p>将不同模型层放置到不同 GPU。</p>
+<p>优点是可以承载更大模型，缺点是存在流水线气泡和阶段间等待。</p>
+<h3 id="3-Expert-Parallel"><a href="#3-Expert-Parallel" class="headerlink" title="3. Expert Parallel"></a>3. Expert Parallel</h3><p>适用于 MoE 模型，将不同 Expert 分布到不同 GPU，并根据路由结果发送 Token。</p>
+<p>关注：</p>
+<ul>
+<li>Expert 负载是否均衡</li>
+<li>Token Dispatch 通信</li>
+<li>热门 Expert</li>
+<li>跨节点网络带宽</li>
+</ul>
+<h3 id="4-Data-Parallel"><a href="#4-Data-Parallel" class="headerlink" title="4. Data Parallel"></a>4. Data Parallel</h3><p>每张 GPU 加载完整模型副本，不同副本处理不同请求。</p>
+<p>适合：模型能够放入单卡，目标是提升服务吞吐和副本可用性。</p>
+<h3 id="5-拓扑感知调度"><a href="#5-拓扑感知调度" class="headerlink" title="5. 拓扑感知调度"></a>5. 拓扑感知调度</h3><p>调度时应考虑：</p>
+<ul>
+<li>GPU 是否位于同一节点。</li>
+<li>GPU 之间是否有 NVLink。</li>
+<li>NUMA 和 CPU 绑定情况。</li>
+<li>网卡与 GPU 的亲和性。</li>
+<li>是否存在跨 PCIe Root Complex 通信。</li>
+<li>RoCE&#x2F;InfiniBand 是否正常。</li>
+</ul>
+<hr>
+<h2 id="十、推理性能分析与工具"><a href="#十、推理性能分析与工具" class="headerlink" title="十、推理性能分析与工具"></a>十、推理性能分析与工具</h2><h3 id="1-基础监控"><a href="#1-基础监控" class="headerlink" title="1. 基础监控"></a>1. 基础监控</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">nvidia-smi</span><br><span class="line">nvidia-smi dmon</span><br><span class="line">nvidia-smi topo -m</span><br></pre></td></tr></table></figure>
+
+<p>需要观察：</p>
+<ul>
+<li>GPU Utilization</li>
+<li>Memory Utilization</li>
+<li>显存已用和剩余</li>
+<li>Power</li>
+<li>温度</li>
+<li>PCIe 或 NVLink 状态</li>
+<li>GPU P2P 关系</li>
+</ul>
+<h3 id="2-PyTorch-Profiler"><a href="#2-PyTorch-Profiler" class="headerlink" title="2. PyTorch Profiler"></a>2. PyTorch Profiler</h3><p>适合分析：</p>
+<ul>
+<li>CPU&#x2F;GPU 时间线</li>
+<li>Kernel 耗时</li>
+<li>算子调用</li>
+<li>显存分配</li>
+<li>数据拷贝</li>
+<li>同步等待</li>
+</ul>
+<h3 id="3-Nsight-Systems"><a href="#3-Nsight-Systems" class="headerlink" title="3. Nsight Systems"></a>3. Nsight Systems</h3><p>适合分析端到端时间线：</p>
+<ul>
+<li>CPU 调度</li>
+<li>CUDA API</li>
+<li>Kernel 执行</li>
+<li>通信</li>
+<li>数据拷贝</li>
+<li>多线程和多进程协同</li>
+</ul>
+<h3 id="4-Nsight-Compute"><a href="#4-Nsight-Compute" class="headerlink" title="4. Nsight Compute"></a>4. Nsight Compute</h3><p>适合深入分析单个 CUDA Kernel：</p>
+<ul>
+<li>Occupancy</li>
+<li>Memory Throughput</li>
+<li>Compute Throughput</li>
+<li>Warp Stall</li>
+<li>Cache 命中率</li>
+<li>Tensor Core 使用情况</li>
+</ul>
+<h3 id="5-NCCL-Tests"><a href="#5-NCCL-Tests" class="headerlink" title="5. NCCL Tests"></a>5. NCCL Tests</h3><p>多 GPU 推理需要测试：</p>
+<ul>
+<li><code>all_reduce</code></li>
+<li><code>all_gather</code></li>
+<li><code>all_to_all</code></li>
+<li>节点内带宽</li>
+<li>跨节点带宽</li>
+<li>延迟和拓扑影响</li>
+</ul>
+<h3 id="6-网络和系统工具"><a href="#6-网络和系统工具" class="headerlink" title="6. 网络和系统工具"></a>6. 网络和系统工具</h3><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">top</span><br><span class="line">htop</span><br><span class="line">vmstat</span><br><span class="line">iostat</span><br><span class="line">sar</span><br><span class="line">perf</span><br><span class="line">ethtool</span><br><span class="line">ibstat</span><br><span class="line">ib_write_bw</span><br><span class="line">iperf3</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="十一、常见问题与排查思路"><a href="#十一、常见问题与排查思路" class="headerlink" title="十一、常见问题与排查思路"></a>十一、常见问题与排查思路</h2><h3 id="问题一：GPU-利用率低，但延迟很高"><a href="#问题一：GPU-利用率低，但延迟很高" class="headerlink" title="问题一：GPU 利用率低，但延迟很高"></a>问题一：GPU 利用率低，但延迟很高</h3><p>可能原因：</p>
+<ul>
+<li>请求量不足。</li>
+<li>CPU Tokenizer 成为瓶颈。</li>
+<li>请求在队列中等待。</li>
+<li>GPU Kernel 太碎片化。</li>
+<li>CPU-GPU 同步频繁。</li>
+<li>数据拷贝耗时。</li>
+<li>批处理没有生效。</li>
+<li>模型受到显存带宽或通信限制。</li>
+</ul>
+<p>排查顺序：</p>
+<ol>
+<li>看请求队列和端到端延迟拆分。</li>
+<li>看 CPU、Tokenizer 和网络线程。</li>
+<li>用 Nsight Systems 看 CPU&#x2F;GPU 时间线。</li>
+<li>检查 Kernel Launch 间隔和同步点。</li>
+<li>确认 Continuous Batching 是否生效。</li>
+</ol>
+<h3 id="问题二：显存逐渐增长，最后-OOM"><a href="#问题二：显存逐渐增长，最后-OOM" class="headerlink" title="问题二：显存逐渐增长，最后 OOM"></a>问题二：显存逐渐增长，最后 OOM</h3><p>可能原因：</p>
+<ul>
+<li>KV Cache 没有及时释放。</li>
+<li>请求取消路径存在泄漏。</li>
+<li>Prefix Cache 无上限。</li>
+<li>Python 或服务层对象持有 Tensor 引用。</li>
+<li>CUDA Graph 或内存池缓存增长。</li>
+<li>动态 Shape 造成碎片。</li>
+</ul>
+<p>排查方向：</p>
+<ul>
+<li>区分 allocated、reserved 和实际活跃 Tensor。</li>
+<li>记录每个请求的 KV Cache 生命周期。</li>
+<li>检查超时、取消和异常路径。</li>
+<li>设置缓存上限和淘汰策略。</li>
+<li>进行长时间稳定性压测。</li>
+</ul>
+<h3 id="问题三：并发增加后-TPOT-明显升高"><a href="#问题三：并发增加后-TPOT-明显升高" class="headerlink" title="问题三：并发增加后 TPOT 明显升高"></a>问题三：并发增加后 TPOT 明显升高</h3><p>可能原因：</p>
+<ul>
+<li>KV Cache 访存压力增大。</li>
+<li>显存带宽饱和。</li>
+<li>Batch 过大导致单步耗时增加。</li>
+<li>共享 GPU 上存在其他任务。</li>
+<li>通信或调度开销增大。</li>
+</ul>
+<p>优化方向：</p>
+<ul>
+<li>重新设置最大批次或最大 Token 数。</li>
+<li>优化 KV Cache 布局和量化。</li>
+<li>调整请求调度策略。</li>
+<li>将长请求隔离。</li>
+<li>分离 Prefill 和 Decode。</li>
+</ul>
+<h3 id="问题四：量化后显存下降，但速度没有提升"><a href="#问题四：量化后显存下降，但速度没有提升" class="headerlink" title="问题四：量化后显存下降，但速度没有提升"></a>问题四：量化后显存下降，但速度没有提升</h3><p>可能原因：</p>
+<ul>
+<li>GPU 没有高效支持该量化格式。</li>
+<li>在线反量化开销抵消收益。</li>
+<li>Kernel 没有真正使用低精度路径。</li>
+<li>当前瓶颈是通信、调度或网络。</li>
+<li>Batch 太小，无法发挥 Tensor Core 能力。</li>
+</ul>
+<p>不能只看显存变化，应同时比较 TTFT、TPOT、吞吐量、GPU 利用率和 Kernel 时间。</p>
+<h3 id="问题五：多-GPU-后性能反而下降"><a href="#问题五：多-GPU-后性能反而下降" class="headerlink" title="问题五：多 GPU 后性能反而下降"></a>问题五：多 GPU 后性能反而下降</h3><p>可能原因：</p>
+<ul>
+<li>GPU 间通信成本大于计算收益。</li>
+<li>使用了跨节点或低带宽链路。</li>
+<li>Tensor Parallel 度不合适。</li>
+<li>GPU 拓扑不理想。</li>
+<li>NCCL 配置或网络路径异常。</li>
+<li>负载切分不均衡。</li>
+</ul>
+<p>应使用 <code>nvidia-smi topo -m</code>、Nsight Systems 和 NCCL Tests 进行验证。</p>
+<hr>
+<h2 id="十二、完整优化流程"><a href="#十二、完整优化流程" class="headerlink" title="十二、完整优化流程"></a>十二、完整优化流程</h2><h3 id="第一步：定义基线"><a href="#第一步：定义基线" class="headerlink" title="第一步：定义基线"></a>第一步：定义基线</h3><p>固定以下条件：</p>
+<ul>
+<li>模型版本</li>
+<li>权重和量化格式</li>
+<li>GPU 型号和数量</li>
+<li>输入长度分布</li>
+<li>输出长度分布</li>
+<li>并发模型</li>
+<li>请求比例</li>
+<li>采样参数</li>
+<li>版本和配置</li>
+</ul>
+<p>记录：</p>
+<ul>
+<li>TTFT P50&#x2F;P95&#x2F;P99</li>
+<li>TPOT P50&#x2F;P95&#x2F;P99</li>
+<li>端到端延迟</li>
+<li>Tokens&#x2F;s</li>
+<li>请求吞吐</li>
+<li>显存占用</li>
+<li>OOM 和错误率</li>
+</ul>
+<h3 id="第二步：判断瓶颈类型"><a href="#第二步：判断瓶颈类型" class="headerlink" title="第二步：判断瓶颈类型"></a>第二步：判断瓶颈类型</h3><p>可以用下面的思路：</p>
+<ul>
+<li>计算单元高、显存带宽低：可能偏计算瓶颈。</li>
+<li>显存带宽高、计算单元低：可能偏访存瓶颈。</li>
+<li>GPU 利用率低、CPU 很高：可能是调度、Tokenizer 或数据拷贝问题。</li>
+<li>显存随并发增长明显：重点看 KV Cache。</li>
+<li>多 GPU 利用率不均：重点看切分和通信。</li>
+<li>P99 很高但 P50 正常：重点看队列、长请求和资源争用。</li>
+</ul>
+<h3 id="第三步：优先做低风险优化"><a href="#第三步：优先做低风险优化" class="headerlink" title="第三步：优先做低风险优化"></a>第三步：优先做低风险优化</h3><p>优先顺序通常是：</p>
+<ol>
+<li>限制异常长输入和输出。</li>
+<li>启用 Continuous Batching。</li>
+<li>使用 PagedAttention 或等价的 KV Cache 管理。</li>
+<li>调整批次、并发和 Token 上限。</li>
+<li>启用合适的 Attention Kernel。</li>
+<li>使用 Prefix Cache。</li>
+<li>选择合适的量化格式。</li>
+<li>进行并行和硬件拓扑优化。</li>
+<li>进行自定义 Kernel 优化。</li>
+</ol>
+<h3 id="第四步：逐项验证"><a href="#第四步：逐项验证" class="headerlink" title="第四步：逐项验证"></a>第四步：逐项验证</h3><p>每次变更只改变一类因素，记录：</p>
+<ul>
+<li>配置变化</li>
+<li>测试流量</li>
+<li>指标变化</li>
+<li>精度变化</li>
+<li>资源变化</li>
+<li>错误和回滚情况</li>
+</ul>
+<h3 id="第五步：线上灰度"><a href="#第五步：线上灰度" class="headerlink" title="第五步：线上灰度"></a>第五步：线上灰度</h3><p>线上发布应包含：</p>
+<ul>
+<li>小比例流量</li>
+<li>版本和配置标记</li>
+<li>关键指标对比</li>
+<li>OOM 和错误率监控</li>
+<li>自动回滚条件</li>
+<li>资源容量保护</li>
+</ul>
+<hr>
+<h2 id="十三、优化中的常见误区"><a href="#十三、优化中的常见误区" class="headerlink" title="十三、优化中的常见误区"></a>十三、优化中的常见误区</h2><h3 id="误区一：只看-GPU-利用率"><a href="#误区一：只看-GPU-利用率" class="headerlink" title="误区一：只看 GPU 利用率"></a>误区一：只看 GPU 利用率</h3><p>GPU 利用率高不代表延迟好，也不代表吞吐最优。必须结合 TTFT、TPOT、P99 和显存带宽分析。</p>
+<h3 id="误区二：显存降低就认为性能提升"><a href="#误区二：显存降低就认为性能提升" class="headerlink" title="误区二：显存降低就认为性能提升"></a>误区二：显存降低就认为性能提升</h3><p>量化可能降低显存，但如果 Kernel 不匹配，速度可能不变甚至下降。</p>
+<h3 id="误区三：盲目提高-Batch-Size"><a href="#误区三：盲目提高-Batch-Size" class="headerlink" title="误区三：盲目提高 Batch Size"></a>误区三：盲目提高 Batch Size</h3><p>Batch 过大会增加排队时间、KV Cache 占用和单步延迟，可能导致 P99 恶化。</p>
+<h3 id="误区四：盲目增加-GPU-数量"><a href="#误区四：盲目增加-GPU-数量" class="headerlink" title="误区四：盲目增加 GPU 数量"></a>误区四：盲目增加 GPU 数量</h3><p>多卡并行存在通信成本。对于较小模型，复制多个实例有时比 Tensor Parallel 更有效。</p>
+<h3 id="误区五：只压测短请求"><a href="#误区五：只压测短请求" class="headerlink" title="误区五：只压测短请求"></a>误区五：只压测短请求</h3><p>生产流量通常包含不同输入、输出和并发分布。必须覆盖短请求、长上下文、长输出、突发流量和混合负载。</p>
+<h3 id="误区六：只验证平均值"><a href="#误区六：只验证平均值" class="headerlink" title="误区六：只验证平均值"></a>误区六：只验证平均值</h3><p>平均延迟可能掩盖长尾问题。应重点关注 P95、P99、队列等待和错误率。</p>
+<h3 id="误区七：忽略模型精度"><a href="#误区七：忽略模型精度" class="headerlink" title="误区七：忽略模型精度"></a>误区七：忽略模型精度</h3><p>优化后的吞吐和显存数据必须与质量评测一起看，尤其是量化、KV Cache 量化和推测解码。</p>
+<hr>
+<h2 id="十四、进阶优化方向"><a href="#十四、进阶优化方向" class="headerlink" title="十四、进阶优化方向"></a>十四、进阶优化方向</h2><h3 id="1-Speculative-Decoding"><a href="#1-Speculative-Decoding" class="headerlink" title="1. Speculative Decoding"></a>1. Speculative Decoding</h3><p>使用小模型快速生成候选 Token，再由大模型验证。</p>
+<p>适合：大模型 Decode 成为瓶颈，且小模型与大模型输出分布较一致的场景。</p>
+<p>关键因素：</p>
+<ul>
+<li>Draft Model 质量</li>
+<li>接受率</li>
+<li>验证批次</li>
+<li>额外显存</li>
+<li>请求长度和采样策略</li>
+</ul>
+<h3 id="2-Prompt-Caching-和语义缓存"><a href="#2-Prompt-Caching-和语义缓存" class="headerlink" title="2. Prompt Caching 和语义缓存"></a>2. Prompt Caching 和语义缓存</h3><p>对于重复 Prompt 或相似请求，可以缓存前缀计算结果或最终结果。</p>
+<p>必须考虑：</p>
+<ul>
+<li>缓存命中率</li>
+<li>失效策略</li>
+<li>租户隔离</li>
+<li>数据隐私</li>
+<li>结果新鲜度</li>
+</ul>
+<h3 id="3-MoE-专家路由优化"><a href="#3-MoE-专家路由优化" class="headerlink" title="3. MoE 专家路由优化"></a>3. MoE 专家路由优化</h3><p>关注：</p>
+<ul>
+<li>Expert 负载均衡</li>
+<li>Token Dispatch</li>
+<li>通信开销</li>
+<li>热点 Expert</li>
+<li>Capacity Factor</li>
+</ul>
+<h3 id="4-硬件感知部署"><a href="#4-硬件感知部署" class="headerlink" title="4. 硬件感知部署"></a>4. 硬件感知部署</h3><p>根据硬件能力选择方案：</p>
+<ul>
+<li>NVIDIA GPU：CUDA、TensorRT-LLM、vLLM、FlashAttention、NCCL。</li>
+<li>AMD GPU：ROCm 生态和对应 Kernel 支持。</li>
+<li>昇腾：CANN、ACL、算子和通信库适配。</li>
+<li>寒武纪等国产芯片：对应编译器、Runtime、算子库和设备插件。</li>
+</ul>
+<p>不要只做框架层配置，还要确认硬件、驱动、Runtime、算子和通信库是否形成完整支持链路。</p>
+<hr>
+<h2 id="十五、面试中可以这样总结"><a href="#十五、面试中可以这样总结" class="headerlink" title="十五、面试中可以这样总结"></a>十五、面试中可以这样总结</h2><blockquote>
+<p>我通常会先区分 Prefill 和 Decode 的瓶颈，再从模型权重、KV Cache、批处理调度、Attention Kernel、并行策略和服务治理几个层面进行优化。显存方面，重点关<br>注权重、KV Cache、激活值、临时 Workspace 和内存碎片，其中在线推理最容易随并发增长的是 KV Cache。我会使用 PagedAttention、Continuous Batching、Prefix C<br>ache、KV Cache 量化、GQA&#x2F;MQA、合适的量化格式和上下文限制来控制显存。性能验证不会只看 GPU 利用率，而是同时看 TTFT、TPOT、吞吐量、P95&#x2F;P99、显存带宽、错<br>误率和精度。最终通过基线、定位、单变量实验、灰度和回滚形成闭环。</p>
+</blockquote>
+<hr>
+<h2 id="十六、快速检查清单"><a href="#十六、快速检查清单" class="headerlink" title="十六、快速检查清单"></a>十六、快速检查清单</h2><ul>
+<li><input disabled="" type="checkbox"> 是否明确了 TTFT、TPOT 和吞吐量目标？</li>
+<li><input disabled="" type="checkbox"> 是否分别分析了 Prefill 和 Decode？</li>
+<li><input disabled="" type="checkbox"> 是否区分了计算瓶颈、访存瓶颈、通信瓶颈和调度瓶颈？</li>
+<li><input disabled="" type="checkbox"> 是否统计了权重、KV Cache、激活和临时显存？</li>
+<li><input disabled="" type="checkbox"> 是否启用了 Continuous Batching 或等价机制？</li>
+<li><input disabled="" type="checkbox"> 是否使用了分页式 KV Cache 管理？</li>
+<li><input disabled="" type="checkbox"> 是否限制了输入、输出和总 Token 数？</li>
+<li><input disabled="" type="checkbox"> 是否评估了量化后的速度和精度？</li>
+<li><input disabled="" type="checkbox"> 是否检查 GPU 拓扑、NVLink、PCIe 和 NCCL？</li>
+<li><input disabled="" type="checkbox"> 是否覆盖短请求、长请求和混合负载？</li>
+<li><input disabled="" type="checkbox"> 是否关注 P95&#x2F;P99、OOM、错误率和队列等待？</li>
+<li><input disabled="" type="checkbox"> 是否保留灰度、回滚和容量保护方案？</li>
+</ul>
+]]></content>
+      <tags>
+        <tag>AI</tag>
+      </tags>
+  </entry>
 </search>
